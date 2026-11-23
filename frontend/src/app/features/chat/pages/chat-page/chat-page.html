@@ -1,0 +1,47 @@
+<app-site-header />
+
+<main class="h-[calc(100vh-4rem)] overflow-hidden bg-slate-100/70 dark:bg-slate-950">
+  <div class="mx-auto flex h-full max-w-6xl sm:px-4 sm:py-3">
+    <div
+      class="flex h-full w-full overflow-hidden border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 sm:rounded-xl sm:border sm:shadow-xs"
+    >
+      <!-- Left Sidebar -->
+      <aside
+        class="h-full w-full border-r border-slate-200 dark:border-slate-800 md:w-[320px] md:shrink-0 lg:w-[350px]"
+        [class.hidden]="showThreadOnMobile()"
+        [class.md:block]="showThreadOnMobile()"
+      >
+        <app-chat-sidebar
+          [conversations]="filteredConversations()"
+          [selectedId]="activeConversation()?.id ?? null"
+          [totalUnreadCount]="totalUnreadCount()"
+          [searchQuery]="searchQuery()"
+          [activeFilter]="activeFilter()"
+          (selectConversation)="selectConversation($event)"
+          (searchQueryChange)="searchQuery.set($event)"
+          (activeFilterChange)="activeFilter.set($event)"
+        />
+      </aside>
+
+      <!-- Active Chat Thread -->
+      <section
+        class="flex h-full min-w-0 flex-1 flex-col bg-[#F7F8FA] dark:bg-slate-950"
+        [class.hidden]="!showThreadOnMobile()"
+        [class.md:flex]="!showThreadOnMobile()"
+      >
+        @if (activeConversation(); as active) {
+          <app-chat-header
+            [participant]="active.participant"
+            (back)="backToList()"
+          />
+
+          <div class="min-h-0 flex-1">
+            <app-chat-message-list [messages]="active.messages" />
+          </div>
+
+          <app-chat-composer (sendMessage)="onSendMessage($event)" />
+        }
+      </section>
+    </div>
+  </div>
+</main>

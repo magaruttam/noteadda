@@ -1,0 +1,43 @@
+<div #messagesContainer class="h-full overflow-y-auto px-4 py-4 sm:px-6">
+  @let msgs = messages();
+  @for (msg of msgs; track msg.id; let idx = $index) {
+    @if (msg.dateGroup) {
+      <div class="my-3 flex items-center justify-center">
+        <span
+          class="rounded-md bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+        >
+          {{ msg.dateGroup }}
+        </span>
+      </div>
+    }
+
+    <div
+      class="flex flex-col"
+      [class]="
+        (msg.sender === 'me' ? 'items-end' : 'items-start') +
+        (isGroupStart(msgs, idx) ? ' mt-3' : ' mt-1.5')
+      "
+    >
+      <div
+        class="max-w-[82%] rounded-xl px-4 py-2.5 text-[13.5px] leading-relaxed sm:max-w-[68%]"
+        [class]="
+          msg.sender === 'me'
+            ? 'bg-[#2563EB] text-white shadow-2xs'
+            : 'border border-slate-200/80 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+        "
+      >
+        <p class="m-0 whitespace-pre-wrap break-words">{{ msg.text }}</p>
+      </div>
+
+      @if (isGroupEnd(msgs, idx)) {
+        <div class="mt-1 px-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+          @if (msg.sender === 'me') {
+            <span>{{ msg.status === 'read' ? 'Read' : 'Sent' }} · {{ msg.timestamp }}</span>
+          } @else {
+            <span>{{ msg.timestamp }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

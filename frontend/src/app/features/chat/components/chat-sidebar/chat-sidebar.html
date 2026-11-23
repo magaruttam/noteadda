@@ -1,0 +1,198 @@
+<div class="flex h-full flex-col bg-white dark:bg-slate-900">
+  <!-- Sidebar Header + Search -->
+  <div class="border-b border-slate-200/80 px-4 pb-3 pt-3.5 dark:border-slate-800">
+    <div class="mb-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <h1 class="m-0 text-base font-semibold tracking-tight text-slate-900 dark:text-white">
+          Messages
+        </h1>
+        @if (totalUnreadCount() > 0) {
+          <span
+            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[11px] font-semibold text-white"
+          >
+            {{ totalUnreadCount() }}
+          </span>
+        }
+      </div>
+
+      <div
+        class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
+        role="tablist"
+        aria-label="Filter messages"
+      >
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'all'"
+          (click)="activeFilterChange.emit('all')"
+          class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition"
+          [class]="
+            activeFilter() === 'all'
+              ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          "
+        >
+          All
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'unread'"
+          (click)="activeFilterChange.emit('unread')"
+          class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition"
+          [class]="
+            activeFilter() === 'unread'
+              ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          "
+        >
+          Unread
+        </button>
+      </div>
+    </div>
+
+    <label
+      class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-[#2563EB] focus-within:bg-white dark:border-slate-700/80 dark:bg-slate-800/70 dark:focus-within:border-blue-500 dark:focus-within:bg-slate-900"
+    >
+      <svg
+        class="h-3.5 w-3.5 shrink-0 text-slate-400"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="text"
+        class="w-full border-0 bg-transparent text-xs text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQueryChange.emit($event)"
+        placeholder="Search conversations..."
+        aria-label="Search conversations"
+      />
+      @if (searchQuery()) {
+        <button
+          type="button"
+          (click)="searchQueryChange.emit('')"
+          class="cursor-pointer text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          aria-label="Clear search"
+        >
+          ✕
+        </button>
+      }
+    </label>
+  </div>
+
+  <!-- Conversation Rows -->
+  <div class="flex-1 overflow-y-auto py-1">
+    @if (conversations().length === 0) {
+      <div class="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
+        <p class="m-0 text-sm font-medium text-slate-600 dark:text-slate-300">
+          No conversations found
+        </p>
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">
+          Try a different search or filter.
+        </p>
+      </div>
+    } @else {
+      @for (conv of conversations(); track conv.id) {
+        @let isSelected = selectedId() === conv.id;
+        @let lastMsg = getLastMessage(conv);
+        <button
+          type="button"
+          (click)="selectConversation.emit(conv.id)"
+          class="flex w-full cursor-pointer items-center gap-3.5 border-l-[3px] px-4 py-3 text-left transition"
+          [class]="
+            isSelected
+              ? 'border-l-[#2563EB] bg-blue-50/70 dark:border-l-blue-500 dark:bg-blue-950/35'
+              : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-800/45'
+          "
+        >
+          <div class="relative shrink-0">
+            <hlm-avatar class="size-10 border border-slate-200/80 dark:border-slate-700/80">
+              @if (conv.participant.avatarUrl) {
+                <img hlmAvatarImage [src]="conv.participant.avatarUrl" [alt]="conv.participant.name" />
+              }
+              <span hlmAvatarFallback class="text-xs font-bold" [class]="conv.participant.avatarColor">
+                {{ conv.participant.name.charAt(0).toUpperCase() }}
+              </span>
+            </hlm-avatar>
+            @if (conv.participant.online) {
+              <span
+                class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+                title="Online"
+              ></span>
+            }
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="truncate text-[13.5px] font-semibold"
+                [class]="
+                  isSelected
+                    ? 'text-slate-950 dark:text-white'
+                    : 'text-slate-900 dark:text-slate-100'
+                "
+              >
+                {{ conv.participant.name }}
+              </span>
+              <span
+                class="shrink-0 text-[11px]"
+                [class]="
+                  conv.unreadCount > 0
+                    ? 'font-medium text-[#2563EB] dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                "
+              >
+                {{ conv.lastMessageTime }}
+              </span>
+            </div>
+
+            <div class="mt-0.5 flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-1">
+                @if (lastMsg?.sender === 'me') {
+                  <svg
+                    class="h-3.5 w-3.5 shrink-0 text-blue-500"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 7 17l-5-5" />
+                    <path d="m22 10-7.5 7.5L13 16" />
+                  </svg>
+                }
+                <p
+                  class="m-0 truncate text-xs"
+                  [class]="
+                    conv.unreadCount > 0
+                      ? 'font-medium text-slate-700 dark:text-slate-200'
+                      : 'text-slate-500 dark:text-slate-400'
+                  "
+                >
+                  {{ lastMsg?.text || 'No messages yet' }}
+                </p>
+              </div>
+              @if (conv.unreadCount > 0) {
+                <span
+                  class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[10px] font-semibold text-white"
+                >
+                  {{ conv.unreadCount }}
+                </span>
+              }
+            </div>
+          </div>
+        </button>
+      }
+    }
+  </div>
+</div>

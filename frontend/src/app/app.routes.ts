@@ -28,6 +28,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'chat',
+    loadComponent: () =>
+      import('./features/chat/pages/chat-page/chat-page').then((m) => m.ChatPageComponent),
+  },
+  {
     path: '',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
