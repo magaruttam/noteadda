@@ -6,6 +6,7 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { forkJoin } from 'rxjs';
+import { AuthService } from '../../../../core/services/auth.service';
 import { NotesService } from '../../../../core/services/notes.service';
 import { PublicUserProfile, UsersService } from '../../../../core/services/users.service';
 import { SiteFooterComponent } from '../../../../shared/components/site-footer/site-footer';
@@ -33,6 +34,7 @@ export class UserProfileComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly usersService = inject(UsersService);
   private readonly notesService = inject(NotesService);
+  readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   user: PublicUserProfile | null = null;

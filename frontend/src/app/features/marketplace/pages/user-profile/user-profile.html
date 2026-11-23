@@ -54,6 +54,21 @@
             <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <h1 class="m-0 text-2xl font-bold text-foreground">{{ displayName }}</h1>
               <span hlmBadge variant="secondary" class="text-xs font-semibold">{{ '@' + user.username }}</span>
+              @if (authService.userProfile().id !== user.id) {
+                <a
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  [routerLink]="['/chat']"
+                  [queryParams]="{ userId: user.id }"
+                  class="inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-semibold"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  Message
+                </a>
+              }
             </div>
             <p class="mt-1 text-sm text-muted-foreground">
               Member since {{ user.created_at | date: 'MMMM y' }}

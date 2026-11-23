@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
 from sqlalchemy import Boolean, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.modules.chat.models import ConversationMember, Message
 
 
 class User(Base, TimestampMixin):
@@ -15,3 +19,14 @@ class User(Base, TimestampMixin):
     full_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     profile_image_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    conversation_memberships: Mapped[list["ConversationMember"]] = relationship(
+        "ConversationMember",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    sent_messages: Mapped[list["Message"]] = relationship(
+        "Message",
+        back_populates="sender",
+        cascade="all, delete-orphan",
+    )
