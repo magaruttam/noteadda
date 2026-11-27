@@ -47,7 +47,7 @@ flowchart LR
         ChatSvc --> DB
     end
 
-    Svc <-->|"ws://.../api/v1/chat/ws?token=JWT"| WS
+    Svc <-->|"ws://.../api/v1/chat/ws (HttpOnly Cookie)"| WS
     HTTP["HTTP POST /messages\nHTTP PATCH /read"] -->|"Also broadcasts!"| Mgr
 ```
 
@@ -70,8 +70,9 @@ This file defines `ConnectionManager` (instantiated as a singleton `ws_manager`)
 ### Step 2: The FastAPI WebSocket Endpoint — `router.py`
 Next, read [`router.py`](router.py):
 
-1. **Authentication (`_authenticate_websocket`, lines 36–64):**
-   - Browsers cannot easily set custom `Authorization` headers on `new WebSocket(...)`, so the token is passed as a query parameter: `/api/v1/chat/ws?token=<JWT_ACCESS_TOKEN>` (with `Authorization: Bearer ...` also supported).
+1. **Authentication (`_authenticate_websocket`, lines 36–70):**
+   - Validates the `Origin` header against `BACKEND_CORS_ORIGINS` for CSRF protection.
+   - Reads the JWT from the `HttpOnly` cookie (`noteadda_access_token`), which the browser automatically sends during the WebSocket handshake (with `Authorization: Bearer ...` also supported for CLI/API clients).
    - If the JWT is missing, invalid, or the user is inactive, the server rejects the connection with `WS_1008_POLICY_VIOLATION` (`1008`).
 
 2. **The WebSocket Loop (`chat_websocket_endpoint`, lines 241–376):**

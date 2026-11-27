@@ -11,6 +11,7 @@ from fastapi import (
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.core.security import decode_access_token
 from app.database.session import async_session_maker, get_db
@@ -33,9 +34,20 @@ from app.modules.users.service import user_service
 router = APIRouter()
 
 
+def _is_allowed_ws_origin(websocket: WebSocket) -> bool:
+    """Validate the WebSocket Origin header against allowed CORS origins (CSRF protection)."""
+    origin = websocket.headers.get("origin")
+    if not origin:
+        return True
+    return origin in settings.BACKEND_CORS_ORIGINS
+
+
 async def _authenticate_websocket(websocket: WebSocket) -> User | None:
-    """Extract and validate JWT from query param `?token=` or Authorization header."""
-    token = websocket.query_params.get("token")
+    """Extract and validate JWT from HttpOnly cookie or Authorization Bearer header."""
+    if not _is_allowed_ws_origin(websocket):
+        return None
+
+    token = websocket.cookies.get(settings.ACCESS_TOKEN_COOKIE_NAME)
     if not token:
         auth_header = websocket.headers.get("authorization", "")
         if auth_header.lower().startswith("bearer "):
@@ -242,7 +254,7 @@ async def mark_conversation_read(
 async def chat_websocket_endpoint(websocket: WebSocket) -> None:
     """
     Real-time WebSocket endpoint for chat.
-    Connect with `/api/v1/chat/ws?token=<JWT_ACCESS_TOKEN>`.
+    Connect with `/api/v1/chat/ws` (authenticated via HttpOnly cookie or Authorization header).
     """
     user = await _authenticate_websocket(websocket)
     if not user:

@@ -95,8 +95,7 @@ export class ChatService {
   }
 
   connectWebSocket(): void {
-    const token = this.authService.getToken();
-    if (!token) return;
+    if (!this.authService.isAuthenticated()) return;
 
     if (
       this.socket &&
@@ -108,7 +107,7 @@ export class ChatService {
 
     this.shouldReconnect = true;
     const wsBase = this.baseUrl.replace(/^http/i, 'ws');
-    const url = `${wsBase}/ws?token=${encodeURIComponent(token)}`;
+    const url = `${wsBase}/ws`;
 
     try {
       this.socket = new WebSocket(url);

@@ -28,15 +28,23 @@ const DEFAULT_PROFILE: UserProfile = {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly authUrl = `${API_CONFIG.baseUrl}/auth`;
-  private readonly tokenKey = 'noteadda_access_token';
+  private readonly legacyTokenKey = 'noteadda_access_token';
 
-  readonly isAuthenticated = signal<boolean>(this.hasStoredToken());
-  readonly userProfile = signal<UserProfile>(this.loadStoredProfile());
+  private readonly initialProfile = this.loadStoredProfile();
+  readonly isAuthenticated = signal<boolean>(Boolean(this.initialProfile.id));
+  readonly userProfile = signal<UserProfile>(this.initialProfile);
 
   constructor() {
-    if (this.isAuthenticated()) {
-      this.fetchCurrentUser().subscribe({ error: () => {} });
-    }
+    this.fetchCurrentUser().subscribe({
+      next: () => {
+        this.isAuthenticated.set(true);
+      },
+      error: (err) => {
+        if (err instanceof HttpErrorResponse && (err.status === 401 || err.status === 403)) {
+          this.clearLocalSession();
+        }
+      },
+    });
   }
 
   register(payload: RegisterRequest): Observable<RegisterResponse> {
@@ -44,16 +52,16 @@ export class AuthService {
   }
 
   login(payload: LoginRequest, remember = true): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.authUrl}/login/json`, payload).pipe(
-      tap((response) => {
-        const storage = remember ? localStorage : sessionStorage;
-        const otherStorage = remember ? sessionStorage : localStorage;
-        otherStorage.removeItem(this.tokenKey);
-        storage.setItem(this.tokenKey, response.access_token);
-        this.isAuthenticated.set(true);
-        this.fetchCurrentUser().subscribe({ error: () => {} });
-      }),
-    );
+    return this.http
+      .post<LoginResponse>(`${this.authUrl}/login/json`, payload, {
+        params: { remember: String(remember) },
+      })
+      .pipe(
+        tap(() => {
+          this.isAuthenticated.set(true);
+          this.fetchCurrentUser().subscribe({ error: () => {} });
+        }),
+      );
   }
 
   fetchCurrentUser(): Observable<UserMeResponse> {
@@ -99,15 +107,16 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(this.tokenKey);
-    sessionStorage.removeItem(this.tokenKey);
+    this.http.post(`${this.authUrl}/logout`, {}).subscribe({ error: () => {} });
+    this.clearLocalSession();
+  }
+
+  private clearLocalSession(): void {
+    localStorage.removeItem(this.legacyTokenKey);
+    sessionStorage.removeItem(this.legacyTokenKey);
     localStorage.removeItem(PROFILE_STORAGE_KEY);
     this.userProfile.set({ ...DEFAULT_PROFILE });
     this.isAuthenticated.set(false);
-  }
-
-  getToken(): string | null {
-    return localStorage.getItem(this.tokenKey) ?? sessionStorage.getItem(this.tokenKey);
   }
 
   updateProfile(profile: UserProfile): void {
@@ -146,9 +155,5 @@ export class AuthService {
       return detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join(', ') || fallback;
     }
     return fallback;
-  }
-
-  private hasStoredToken(): boolean {
-    return Boolean(this.getToken());
   }
 }

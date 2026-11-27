@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "supersecretjwtkey_change_in_production_noteadda_2026"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
+    ACCESS_TOKEN_COOKIE_NAME: str = "noteadda_access_token"
+    COOKIE_SECURE: bool = False  # Set True in production (HTTPS/WSS)
+    COOKIE_SAMESITE: str = "lax"
 
     # Database Credentials
     DB_HOST: str = "localhost"
