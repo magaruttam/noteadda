@@ -106,8 +106,10 @@ export class ChatService {
     }
 
     this.shouldReconnect = true;
-    const wsBase = this.baseUrl.replace(/^http/i, 'ws');
-    const url = `${wsBase}/ws`;
+    // Resolve relative base URLs (e.g. '/api/v1/chat') against the current origin.
+    const httpUrl = new URL(`${this.baseUrl}/ws`, window.location.origin);
+    httpUrl.protocol = httpUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = httpUrl.toString();
 
     try {
       this.socket = new WebSocket(url);
