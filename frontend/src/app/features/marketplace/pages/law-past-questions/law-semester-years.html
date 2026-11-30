@@ -1,0 +1,134 @@
+<app-site-header />
+
+<main class="min-h-[calc(100vh-140px)] bg-slate-50 dark:bg-slate-950">
+  <section class="border-b border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-900 sm:py-12">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <a hlmBtn variant="outline" size="sm" class="rounded-xl" routerLink="/law-past-questions">
+          ← All Semesters
+        </a>
+
+        @if (examPaperAccess.canManagePapers()) {
+          <button
+            hlmBtn
+            size="sm"
+            type="button"
+            class="cursor-pointer rounded-xl font-semibold"
+            (click)="modalOpen.set(true)"
+          >
+            + Add Paper
+          </button>
+        }
+      </div>
+
+      @if (semester(); as sem) {
+        <span
+          hlmBadge
+          variant="secondary"
+          class="mb-3 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+        >
+          Law Past Questions
+        </span>
+        <h1 class="m-0 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          {{ sem.name }}
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300 sm:text-base">
+          Select an exam year to open the related question papers.
+        </p>
+      } @else if (!loading()) {
+        <h1 class="m-0 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Semester Not Found
+        </h1>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          The requested semester does not exist. Return to all semesters to choose one.
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="py-10">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      @if (loading()) {
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div hlmCard class="h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-900"></div>
+          }
+        </div>
+      } @else if (errorMessage(); as error) {
+        <div hlmCard class="rounded-2xl p-8 text-center">
+          <p class="m-0 text-sm font-medium text-rose-600 dark:text-rose-400">{{ error }}</p>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="mt-4 cursor-pointer rounded-xl"
+            (click)="loadYears(semesterSlug())"
+          >
+            Retry
+          </button>
+        </div>
+      } @else if (semester(); as sem) {
+        @if (years().length === 0) {
+          <div hlmCard class="rounded-2xl p-8 text-center">
+            <h2 class="m-0 text-lg font-semibold text-slate-900 dark:text-white">No exam papers uploaded yet</h2>
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+              Be the first to upload a past exam paper for {{ sem.name }}.
+            </p>
+            @if (examPaperAccess.canManagePapers()) {
+              <button
+                hlmBtn
+                size="sm"
+                type="button"
+                class="mt-4 cursor-pointer rounded-xl font-semibold"
+                (click)="modalOpen.set(true)"
+              >
+                + Add Paper
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @for (yearGroup of years(); track yearGroup.exam_year) {
+              <a
+                hlmCard
+                [routerLink]="['/law-past-questions', sem.slug, yearGroup.exam_year]"
+                class="group flex flex-col justify-between gap-4 rounded-2xl p-6 text-left no-underline transition hover:border-indigo-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-indigo-600 dark:hover:border-indigo-700"
+              >
+                <div>
+                  <span
+                    hlmBadge
+                    variant="secondary"
+                    class="mb-3 bg-indigo-50 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+                  >
+                    Exam Year
+                  </span>
+                  <h2 class="m-0 text-2xl font-bold text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                    {{ yearGroup.exam_year }}
+                  </h2>
+                  <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {{ yearGroup.paper_count }} {{ yearGroup.paper_count === 1 ? 'paper' : 'papers' }}
+                  </p>
+                </div>
+
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  View papers →
+                </span>
+              </a>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+</main>
+
+<app-exam-paper-form-modal
+  [open]="modalOpen()"
+  [semesters]="semesters()"
+  [defaultSemesterId]="semester()?.id ?? null"
+  (closed)="modalOpen.set(false)"
+  (saved)="onPaperSaved($event)"
+/>
+
+<app-site-footer />

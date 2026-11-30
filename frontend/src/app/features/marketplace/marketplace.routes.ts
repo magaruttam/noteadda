@@ -26,4 +26,28 @@ export const MARKETPLACE_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/favorites/favorites').then((m) => m.FavoritesComponent),
   },
+  {
+    path: 'law-past-questions',
+    title: 'Law Past Questions | NoteAdda',
+    loadComponent: () =>
+      import('./pages/law-past-questions/law-past-questions').then(
+        (m) => m.LawPastQuestionsComponent,
+      ),
+  },
+  {
+    path: 'law-past-questions/:semesterId',
+    title: 'Law Exam Years | NoteAdda',
+    loadComponent: () =>
+      import('./pages/law-past-questions/law-semester-years').then(
+        (m) => m.LawSemesterYearsComponent,
+      ),
+  },
+  {
+    path: 'law-past-questions/:semesterId/:year',
+    title: 'Law Exam Papers | NoteAdda',
+    loadComponent: () =>
+      import('./pages/law-past-questions/law-year-papers').then(
+        (m) => m.LawYearPapersComponent,
+      ),
+  },
 ];

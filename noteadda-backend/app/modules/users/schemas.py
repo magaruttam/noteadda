@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
 from app.storage.service import storage_service
@@ -8,6 +8,7 @@ class UserBase(BaseModel):
     email: EmailStr
     username: str = Field(min_length=3, max_length=50)
     full_name: str | None = None
+    dob: date | None = None
 
 
 class UserCreate(UserBase):
@@ -18,6 +19,7 @@ class UserUpdate(BaseModel):
     email: EmailStr | None = None
     username: str | None = Field(default=None, min_length=3, max_length=50)
     full_name: str | None = None
+    dob: date | None = None
     password: str | None = Field(default=None, min_length=6, max_length=128)
 
 

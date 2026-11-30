@@ -70,6 +70,7 @@ class UserService:
             username=user_in.username,
             hashed_password=hashed_password,
             full_name=user_in.full_name,
+            dob=user_in.dob,
             is_active=True,
         )
         db.add(user)
