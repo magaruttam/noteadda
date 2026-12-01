@@ -5,6 +5,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { NoteType } from '../../../../core/models/note.model';
 import { SellerNote, SellerNoteStatus } from '../../models/seller-note.model';
 
 @Component({
@@ -17,6 +18,7 @@ export class SellerNotesTableComponent {
   @Input({ required: true }) notes: SellerNote[] = [];
   @Input() statusFilter: 'all' | SellerNoteStatus = 'all';
   @Input() searchQuery = '';
+  typeFilter: 'all' | NoteType = 'all';
 
   @Output() statusFilterChange = new EventEmitter<'all' | SellerNoteStatus>();
   @Output() searchQueryChange = new EventEmitter<string>();
@@ -30,12 +32,19 @@ export class SellerNotesTableComponent {
     const query = this.searchQuery.trim().toLowerCase();
     return this.notes.filter((note) => {
       const matchesStatus = this.statusFilter === 'all' || note.status === this.statusFilter;
+      const matchesType =
+        this.typeFilter === 'all' || (note.noteType ?? 'study_note') === this.typeFilter;
       const matchesQuery =
         !query ||
-        [note.title, note.course, note.university, note.semester].some((v) =>
-          v.toLowerCase().includes(query),
-        );
-      return matchesStatus && matchesQuery;
+        [
+          note.title,
+          note.course,
+          note.university,
+          note.semester,
+          note.subjectCode ?? '',
+          note.examYear ? String(note.examYear) : '',
+        ].some((v) => v.toLowerCase().includes(query));
+      return matchesStatus && matchesType && matchesQuery;
     });
   }
 }

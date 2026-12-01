@@ -78,8 +78,12 @@
 
     <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
       <div class="flex items-baseline gap-2">
-        <strong class="text-lg font-bold text-slate-900 dark:text-white">Rs. {{ note.price }}</strong>
-        @if (note.originalPrice) {
+        @if (note.price === 0) {
+          <strong class="text-lg font-bold text-sky-600 dark:text-sky-400">Free</strong>
+        } @else {
+          <strong class="text-lg font-bold text-slate-900 dark:text-white">Rs. {{ note.price }}</strong>
+        }
+        @if (note.originalPrice && note.originalPrice > note.price) {
           <del class="text-xs text-slate-400">Rs. {{ note.originalPrice }}</del>
         }
       </div>
@@ -90,7 +94,7 @@
         class="cursor-pointer rounded-full px-4 text-xs font-semibold"
         (click)="preview.emit(note)"
       >
-        Get book
+        {{ note.price === 0 ? 'View' : 'Get Resource' }}
       </button>
     </div>
   </div>

@@ -1,10 +1,14 @@
 export type ApiNoteStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'archived';
+export type NoteType = 'study_note' | 'past_question';
 
 export interface NoteFilePayload {
   file_name: string;
   file_key: string;
   file_type: string;
   file_size: number;
+  exam_year?: number | null;
+  semester?: string | null;
+  subject_code?: string | null;
   is_primary?: boolean;
 }
 
@@ -12,6 +16,7 @@ export interface NoteFileResponse extends NoteFilePayload {
   id: number;
   note_id: number;
   is_primary: boolean;
+  file_url?: string;
   created_at: string;
 }
 
@@ -38,6 +43,10 @@ export interface NoteCreatePayload {
   summary: string;
   description?: string | null;
   semester?: string | null;
+  institution_name?: string | null;
+  note_type?: NoteType;
+  exam_year?: number | null;
+  subject_code?: string | null;
   pages: number;
   price: number;
   original_price?: number | null;
@@ -56,6 +65,10 @@ export interface NoteUpdatePayload {
   summary?: string | null;
   description?: string | null;
   semester?: string | null;
+  institution_name?: string | null;
+  note_type?: NoteType | null;
+  exam_year?: number | null;
+  subject_code?: string | null;
   pages?: number | null;
   price?: number | null;
   original_price?: number | null;
@@ -83,6 +96,10 @@ export interface NoteApiResponse {
   summary: string;
   description: string | null;
   semester: string | null;
+  institution_name?: string | null;
+  note_type: NoteType;
+  exam_year: number | null;
+  subject_code: string | null;
   pages: number;
   price: number;
   original_price: number | null;
@@ -108,6 +125,9 @@ export interface NotesListParams {
   course_id?: number;
   seller_id?: number;
   status?: ApiNoteStatus;
+  note_type?: NoteType;
+  exam_year?: number;
+  semester?: string;
   search?: string;
 }
 

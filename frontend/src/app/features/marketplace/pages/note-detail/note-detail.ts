@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
@@ -12,6 +13,7 @@ import { forkJoin } from 'rxjs';
 import {
   CategoryApiResponse,
   NoteApiResponse,
+  NoteFileResponse,
   NoteReviewApiResponse,
 } from '../../../../core/models/note.model';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -43,6 +45,7 @@ const COVER_COLORS = ['indigo', 'emerald', 'blue', 'slate', 'amber', 'rose', 'vi
 export class NoteDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly notesService = inject(NotesService);
+  private readonly sanitizer = inject(DomSanitizer);
   readonly authService = inject(AuthService);
   readonly favoritesService = inject(FavoritesService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -55,6 +58,10 @@ export class NoteDetailComponent implements OnInit {
   loading = true;
   errorMessage = '';
   purchaseMessage = '';
+
+  selectedFileYear: number | 'all' = 'all';
+  activePreviewFile: NoteFileResponse | null = null;
+  safePdfUrl: SafeResourceUrl | null = null;
 
   selectedRating = 5;
   hoverRating = 0;
@@ -103,6 +110,62 @@ export class NoteDetailComponent implements OnInit {
     return Math.round(((this.note.original_price - this.note.price) / this.note.original_price) * 100);
   }
 
+  get isFreeNote(): boolean {
+    return Boolean(this.note && this.note.price === 0);
+  }
+
+  get fileYears(): number[] {
+    if (!this.note?.files?.length) return [];
+    const years = new Set<number>();
+    for (const file of this.note.files) {
+      const yr = this.getFileYear(file);
+      if (yr !== null) {
+        years.add(yr);
+      }
+    }
+    return Array.from(years).sort((a, b) => b - a);
+  }
+
+  get filteredFiles(): NoteFileResponse[] {
+    const files = this.note?.files ?? [];
+    if (this.selectedFileYear === 'all') return files;
+    return files.filter((file) => this.getFileYear(file) === this.selectedFileYear);
+  }
+
+  getFileYear(file: NoteFileResponse): number | null {
+    if (file.exam_year) return file.exam_year;
+    const match = file.file_name.match(/\b(19\d{2}|20\d{2}|21\d{2})\b/);
+    return match ? Number(match[1]) : null;
+  }
+
+  getFileUrl(file: NoteFileResponse): string | null {
+    return file.file_url && /^https?:\/\//i.test(file.file_url) ? file.file_url : null;
+  }
+
+  selectFileYear(year: number | 'all'): void {
+    this.selectedFileYear = year;
+    const visible = this.filteredFiles;
+    if (this.activePreviewFile && !visible.some((f) => f.id === this.activePreviewFile?.id)) {
+      if (visible.length > 0 && this.isFreeNote) {
+        this.previewFile(visible[0]);
+      } else {
+        this.closePreview();
+      }
+    }
+  }
+
+  previewFile(file: NoteFileResponse): void {
+    const url = this.getFileUrl(file);
+    if (!url) return;
+    this.activePreviewFile = file;
+    this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  closePreview(): void {
+    this.activePreviewFile = null;
+    this.safePdfUrl = null;
+  }
+
   formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -118,10 +181,19 @@ export class NoteDetailComponent implements OnInit {
 
   onGetBook(): void {
     if (!this.note) return;
-    this.purchaseMessage =
-      this.note.price === 0
-        ? `Free download ready for "${this.note.title}".`
-        : `Checkout for "${this.note.title}" (Rs. ${this.note.price}) will be available soon.`;
+    if (this.note.price === 0) {
+      const target =
+        this.activePreviewFile ?? this.filteredFiles[0] ?? this.note.files?.[0] ?? null;
+      const url = target ? this.getFileUrl(target) : null;
+      if (target && url) {
+        this.previewFile(target);
+        this.purchaseMessage = `Opened "${target.file_name}" below for viewing and download.`;
+      } else {
+        this.purchaseMessage = `Free download ready for "${this.note.title}".`;
+      }
+    } else {
+      this.purchaseMessage = `Checkout for "${this.note.title}" (Rs. ${this.note.price}) will be available soon.`;
+    }
     this.cdr.markForCheck();
   }
 
@@ -213,6 +285,9 @@ export class NoteDetailComponent implements OnInit {
     this.purchaseMessage = '';
     this.reviewMessage = '';
     this.reviewError = '';
+    this.selectedFileYear = 'all';
+    this.activePreviewFile = null;
+    this.safePdfUrl = null;
 
     forkJoin({
       note: this.notesService.getNote(noteId),
@@ -232,6 +307,12 @@ export class NoteDetailComponent implements OnInit {
         this.reviews = reviews;
         this.categoryName =
           categories.find((c) => c.id === note.category_id)?.name ?? `Category #${note.category_id}`;
+        if (note.note_type === 'past_question' && note.price === 0 && note.files?.length) {
+          const firstUrl = this.getFileUrl(note.files[0]);
+          if (firstUrl) {
+            this.previewFile(note.files[0]);
+          }
+        }
         this.loading = false;
         this.cdr.markForCheck();
       },

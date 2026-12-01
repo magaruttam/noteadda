@@ -32,7 +32,7 @@ export class MarketplaceHomeComponent implements OnInit {
   private readonly notesService = inject(NotesService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  categories: MarketplaceCategory[] = [{ id: 'all', label: 'All Notes', count: '0' }];
+  categories: MarketplaceCategory[] = [{ id: 'all', label: 'All Materials', count: '0' }];
   notes: Note[] = [];
 
   ngOnInit(): void {
@@ -49,7 +49,7 @@ export class MarketplaceHomeComponent implements OnInit {
           this.notesService.mapApiNoteToMarketplaceNote(n, undefined, slugById),
         );
         this.categories = [
-          { id: 'all', label: 'All Notes', count: String(this.notes.length) },
+          { id: 'all', label: 'All Materials', count: String(this.notes.length) },
           ...apiCats.map((cat) => ({
             id: cat.slug,
             label: cat.name,

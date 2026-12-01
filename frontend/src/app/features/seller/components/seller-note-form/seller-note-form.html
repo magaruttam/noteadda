@@ -1,138 +1,177 @@
-<section class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
-  <form hlmCard class="flex flex-col gap-5 rounded-2xl p-6" [formGroup]="noteForm" (ngSubmit)="onSubmitNote()">
-    <div class="pb-1">
-      <h2 class="m-0 text-xl font-bold text-foreground">{{ editingNote ? 'Edit Your Note' : 'Create a New Study Note' }}</h2>
-      <p class="mt-1 text-sm text-muted-foreground">Fill in the course details, upload your PDF, and set your price.</p>
-    </div>
-    <hlm-separator />
+<section class="w-full">
+  <form class="flex flex-col gap-6" [formGroup]="noteForm" (ngSubmit)="onSubmitNote()">
 
-    <div class="flex flex-col gap-1.5">
-      <label hlmLabel class="text-xs font-semibold" for="note-title">Book / Note Title *</label>
-      <input
-        hlmInput
-        id="note-title"
-        type="text"
-        class="h-10 rounded-xl px-3.5"
-        formControlName="title"
-        placeholder="e.g. Data Structures & Algorithms — Complete Semester Notes"
-      />
-      @if (noteForm.controls.title.touched && noteForm.controls.title.invalid) {
-        <span class="text-xs font-medium text-destructive">Please enter a title (at least 5 characters).</span>
-      }
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-course">Course / Program (Optional)</label>
-        <input hlmInput id="note-course" type="text" class="h-10 rounded-xl px-3.5" formControlName="course" placeholder="e.g. BSc CSIT" />
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-category">Category *</label>
-        <select id="note-category" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="categoryId">
-          @if (categories.length === 0) {
-            <option [ngValue]="0" disabled>No categories found</option>
-          }
-          @for (cat of categories; track cat.id) {
-            <option [ngValue]="cat.id">{{ cat.name }}</option>
-          }
-        </select>
-        @if (noteForm.controls.categoryId.touched && noteForm.controls.categoryId.invalid) {
-          <span class="text-xs font-medium text-destructive">Please select a category.</span>
-        }
-      </div>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-university">Institute / University (Optional)</label>
-        <input
-          hlmInput
-          id="note-university"
-          type="text"
-          class="h-10 rounded-xl px-3.5"
-          formControlName="university"
-          placeholder="e.g. Tribhuvan University"
-        />
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-semester">Semester (Optional)</label>
-        <select id="note-semester" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="semester">
-          <option value="">Select semester (optional)</option>
-          @for (sem of semesters; track sem) {
-            <option [value]="sem">{{ sem }}</option>
-          }
-        </select>
-      </div>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-price">Selling Price (Rs.) *</label>
-        <input hlmInput id="note-price" type="number" class="h-10 rounded-xl px-3.5" formControlName="price" min="20" placeholder="e.g. 199" />
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-original">Original Price (Optional)</label>
-        <input hlmInput id="note-original" type="number" class="h-10 rounded-xl px-3.5" formControlName="originalPrice" min="0" placeholder="e.g. 299" />
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-pages">Total Pages *</label>
-        <input hlmInput id="note-pages" type="number" class="h-10 rounded-xl px-3.5" formControlName="pages" min="1" placeholder="e.g. 45" />
-      </div>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-badge">Achievement Badge (Optional)</label>
-        <input hlmInput id="note-badge" type="text" class="h-10 rounded-xl px-3.5" formControlName="badge" placeholder="e.g. TU Board Rank 2" />
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label hlmLabel class="text-xs font-semibold" for="note-status">Listing Status</label>
-        <select id="note-status" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="status">
-          <option value="published">Publish immediately</option>
-          <option value="draft">Save as draft</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label hlmLabel class="text-xs font-semibold">Book Cover Color</label>
-      <div class="flex flex-wrap gap-2.5">
-        @for (c of coverColors; track c.id) {
+    <!-- Section 1: Content Type (only shown when creating) -->
+    @if (!editingNote) {
+      <div class="rounded-2xl border border-border bg-muted/20 p-4">
+        <label hlmLabel class="mb-2.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">1. Content Type *</label>
+        <div class="grid gap-3 sm:grid-cols-2">
           <button
             type="button"
-            class="h-8 w-8 cursor-pointer rounded-lg transition"
-            [class]="'cover-' + c.id + (noteForm.controls.color.value === c.id ? ' ring-2 ring-primary ring-offset-2 ring-offset-background' : '')"
-            (click)="noteForm.controls.color.setValue(c.id)"
-            [attr.aria-label]="c.label"
-            [title]="c.label"
-          ></button>
+            class="flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 text-left transition"
+            [class]="noteForm.controls.noteType.value === 'study_note' ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30' : 'border-input bg-background text-foreground hover:bg-muted/50'"
+            (click)="noteForm.controls.noteType.setValue('study_note')"
+          >
+            <span class="text-sm font-semibold">Study Note</span>
+            <span class="text-xs opacity-75">Chapter notes, summaries &amp; study guides</span>
+          </button>
+          <button
+            type="button"
+            class="flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 text-left transition"
+            [class]="noteForm.controls.noteType.value === 'past_question' ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30' : 'border-input bg-background text-foreground hover:bg-muted/50'"
+            (click)="noteForm.controls.noteType.setValue('past_question')"
+          >
+            <span class="text-sm font-semibold">Past Question Paper</span>
+            <span class="text-xs opacity-75">Exam papers organized by year &amp; subject</span>
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Section 2: Basic & Academic Info -->
+    <div class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground">2. Basic &amp; Academic Details</span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label hlmLabel class="text-xs font-semibold" for="note-title">
+          {{ noteForm.controls.noteType.value === 'past_question' ? 'Subject / Paper Collection Title *' : 'Book / Note Title *' }}
+        </label>
+        <input
+          hlmInput
+          id="note-title"
+          type="text"
+          class="h-10 rounded-xl px-3.5"
+          formControlName="title"
+          [placeholder]="noteForm.controls.noteType.value === 'past_question' ? 'e.g. Introduction to Jurisprudence — Past Papers' : 'e.g. Data Structures & Algorithms — Complete Semester Notes'"
+        />
+        @if (noteForm.controls.title.touched && noteForm.controls.title.invalid) {
+          <span class="text-xs font-medium text-destructive">Please enter a title (at least 5 characters).</span>
+        }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-category">Category *</label>
+          <select id="note-category" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="categoryId">
+            @if (categories.length === 0) {
+              <option [ngValue]="0" disabled>No categories found</option>
+            }
+            @for (cat of categories; track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+          @if (noteForm.controls.categoryId.touched && noteForm.controls.categoryId.invalid) {
+            <span class="text-xs font-medium text-destructive">Please select a category.</span>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-course">Course / Program (Optional)</label>
+          <input hlmInput id="note-course" type="text" class="h-10 rounded-xl px-3.5" formControlName="course" placeholder="e.g. BALLB / BSc CSIT / Loksewa" />
+        </div>
+      </div>
+
+      <div class="grid gap-4" [class]="noteForm.controls.noteType.value === 'study_note' ? 'sm:grid-cols-2' : 'sm:grid-cols-1'">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-university">Institute / University (Optional)</label>
+          <input
+            hlmInput
+            id="note-university"
+            type="text"
+            class="h-10 rounded-xl px-3.5"
+            formControlName="university"
+            placeholder="e.g. Tribhuvan University"
+          />
+        </div>
+
+        @if (noteForm.controls.noteType.value === 'study_note') {
+          <div class="flex flex-col gap-1.5">
+            <label hlmLabel class="text-xs font-semibold" for="note-semester">Semester (Optional)</label>
+            <select id="note-semester" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="semester">
+              <option value="">Select semester (optional)</option>
+              @for (sem of semesters; track sem) {
+                <option [value]="sem">{{ sem }}</option>
+              }
+            </select>
+          </div>
         }
       </div>
     </div>
 
-    <div class="flex flex-col gap-1.5">
-      <label hlmLabel class="text-xs font-semibold" for="note-summary">Description / What's Included *</label>
-      <textarea
-        hlmTextarea
-        id="note-summary"
-        rows="3"
-        class="rounded-xl px-3.5 py-2.5"
-        formControlName="summary"
-        placeholder="Briefly describe chapters, solved papers, or diagrams included..."
-      ></textarea>
-      @if (noteForm.controls.summary.touched && noteForm.controls.summary.invalid) {
-        <span class="text-xs font-medium text-destructive">Please add a short description (at least 15 characters).</span>
-      }
+    <!-- Section 3: Pricing, Pages & Description -->
+    <div class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground">3. Pricing &amp; Description</span>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-price">Price (Rs. — 0 = Free) *</label>
+          <input hlmInput id="note-price" type="number" class="h-10 rounded-xl px-3.5" formControlName="price" min="0" placeholder="e.g. 0 or 199" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-original">Original Price (Optional)</label>
+          <input hlmInput id="note-original" type="number" class="h-10 rounded-xl px-3.5" formControlName="originalPrice" min="0" placeholder="e.g. 299" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-pages">Total Pages *</label>
+          <input hlmInput id="note-pages" type="number" class="h-10 rounded-xl px-3.5" formControlName="pages" min="1" placeholder="e.g. 45" />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-status">Listing Status</label>
+          <select id="note-status" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="status">
+            <option value="published">Publish immediately</option>
+            <option value="draft">Save as draft</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="note-badge">Achievement Badge (Optional)</label>
+          <input hlmInput id="note-badge" type="text" class="h-10 rounded-xl px-3.5" formControlName="badge" placeholder="e.g. TU Board Rank 2" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label hlmLabel class="text-xs font-semibold">Cover Accent Color</label>
+        <div class="flex flex-wrap gap-2.5">
+          @for (c of coverColors; track c.id) {
+            <button
+              type="button"
+              class="h-7 w-7 cursor-pointer rounded-lg transition"
+              [class]="'cover-' + c.id + (noteForm.controls.color.value === c.id ? ' ring-2 ring-primary ring-offset-2 ring-offset-background' : '')"
+              (click)="noteForm.controls.color.setValue(c.id)"
+              [attr.aria-label]="c.label"
+              [title]="c.label"
+            ></button>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label hlmLabel class="text-xs font-semibold" for="note-summary">Description / What's Included *</label>
+        <textarea
+          hlmTextarea
+          id="note-summary"
+          rows="3"
+          class="rounded-xl px-3.5 py-2.5"
+          formControlName="summary"
+          placeholder="Briefly describe chapters, years covered, or key topics included..."
+        ></textarea>
+        @if (noteForm.controls.summary.touched && noteForm.controls.summary.invalid) {
+          <span class="text-xs font-medium text-destructive">Please add a short description (at least 15 characters).</span>
+        }
+      </div>
     </div>
 
-    <div class="flex flex-col gap-2">
+    <!-- Section 4: Cover & Preview Images -->
+    <div class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div class="flex items-center justify-between">
-        <label hlmLabel class="text-xs font-semibold" for="note-images">Cover &amp; Preview Images (Optional)</label>
+        <label hlmLabel class="text-xs font-bold uppercase tracking-wider text-muted-foreground" for="note-images">4. Cover &amp; Preview Images (Optional)</label>
         <span class="text-[11px] text-muted-foreground">First image is used as the cover</span>
       </div>
 
@@ -213,21 +252,159 @@
       }
     </div>
 
-    <div class="flex flex-col gap-1.5">
-      <label class="text-xs font-semibold text-slate-700 dark:text-slate-300" for="note-pdf">Upload Study Note PDF</label>
-      <label class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-indigo-500" for="note-pdf">
-        <input id="note-pdf" type="file" class="hidden" accept=".pdf" (change)="onFileSelected($event)" />
-        <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-          {{ selectedFileName || 'Click to choose a PDF file (up to 50 MB)' }}
-        </span>
-        <span class="mt-1 text-xs text-slate-500 dark:text-slate-400">Students will see a watermarked preview before buying.</span>
-      </label>
-      @if (fileError) {
-        <div hlmAlert variant="destructive">
-          <p hlmAlertDescription>{{ fileError }}</p>
+    @if (noteForm.controls.noteType.value === 'past_question') {
+      <div class="rounded-2xl border border-border bg-muted/20 p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="m-0 text-sm font-bold text-foreground">Uploaded Question Papers</h3>
+            <p class="m-0 mt-0.5 text-xs text-muted-foreground">
+              Attach one or more PDF papers with a custom file name and optional year.
+            </p>
+          </div>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            class="cursor-pointer rounded-xl px-3.5 text-xs font-semibold"
+            (click)="openFileModal()"
+          >
+            + Upload File
+          </button>
         </div>
-      }
-    </div>
+
+        @if ((!editingNote || noteFiles.length === 0) && selectedFiles.length === 0) {
+          <div class="rounded-xl border border-dashed border-border bg-background/60 px-4 py-5 text-center text-xs text-muted-foreground">
+            No question papers attached yet. Click <strong class="text-foreground">+ Upload File</strong> to add one.
+          </div>
+        }
+
+        @if (editingNote && noteFiles.length) {
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            @for (file of noteFiles; track file.id) {
+              <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-background px-3 py-2 text-xs dark:border-slate-800">
+                <div class="flex min-w-0 flex-1 items-center gap-2">
+                  <span class="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded bg-rose-50 text-[10px] font-bold text-rose-600 dark:bg-rose-950/70 dark:text-rose-400">PDF</span>
+                  <span class="truncate font-medium text-foreground">{{ file.file_name }}</span>
+                  @if (file.exam_year) {
+                    <span hlmBadge variant="secondary" class="shrink-0 text-[10px] font-semibold">{{ file.exam_year }}</span>
+                  }
+                  @if (file.semester) {
+                    <span hlmBadge variant="outline" class="shrink-0 text-[10px]">{{ file.semester }}</span>
+                  }
+                  @if (file.subject_code) {
+                    <span hlmBadge variant="outline" class="shrink-0 text-[10px]">{{ file.subject_code }}</span>
+                  }
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    size="icon-xs"
+                    type="button"
+                    class="cursor-pointer"
+                    (click)="openEditExistingFileModal(file)"
+                    aria-label="Edit file name and year"
+                    title="Edit file"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                  </button>
+                  <button
+                    hlmBtn
+                    variant="destructive"
+                    size="icon-xs"
+                    type="button"
+                    class="cursor-pointer"
+                    [disabled]="fileDeletingId === file.id"
+                    (click)="deleteExistingFile(file)"
+                    aria-label="Delete uploaded PDF"
+                    title="Delete file"
+                  >
+                    ×
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (selectedFiles.length) {
+          <ul class="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+            @for (item of selectedFiles; track item.file.name + item.file.size + idx; let idx = $index) {
+              <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/30">
+                <div class="flex min-w-0 flex-1 items-center gap-2">
+                  <span class="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded bg-indigo-100 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">NEW</span>
+                  <span class="truncate font-medium text-foreground">{{ item.fileName }}</span>
+                  @if (item.examYear) {
+                    <span hlmBadge variant="secondary" class="shrink-0 text-[10px] font-semibold">{{ item.examYear }}</span>
+                  }
+                  @if (item.semester) {
+                    <span hlmBadge variant="outline" class="shrink-0 text-[10px]">{{ item.semester }}</span>
+                  }
+                  @if (item.subjectCode) {
+                    <span hlmBadge variant="outline" class="shrink-0 text-[10px]">{{ item.subjectCode }}</span>
+                  }
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    size="icon-xs"
+                    type="button"
+                    class="cursor-pointer"
+                    (click)="openEditPendingFileModal(idx)"
+                    aria-label="Edit queued file name and year"
+                    title="Edit file"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                  </button>
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    size="icon-xs"
+                    type="button"
+                    class="cursor-pointer"
+                    (click)="removePendingFile(idx)"
+                    aria-label="Remove queued PDF"
+                    title="Remove file"
+                  >
+                    ×
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (fileError) {
+          <div hlmAlert variant="destructive" class="mt-2">
+            <p hlmAlertDescription>{{ fileError }}</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold text-slate-700 dark:text-slate-300" for="note-pdf">Upload Study Note PDF</label>
+        <label class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-indigo-500" for="note-pdf">
+          <input id="note-pdf" type="file" class="hidden" accept=".pdf" (change)="onFileSelected($event)" />
+          <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+            {{ selectedFileName || 'Click to choose a PDF file (up to 50 MB)' }}
+          </span>
+          <span class="mt-1 text-xs text-slate-500 dark:text-slate-400">Students will see a watermarked preview before buying.</span>
+        </label>
+        @if (fileError) {
+          <div hlmAlert variant="destructive">
+            <p hlmAlertDescription>{{ fileError }}</p>
+          </div>
+        }
+      </div>
+    }
 
     <hlm-separator />
     <div class="flex justify-end gap-3">
@@ -240,11 +417,164 @@
     </div>
   </form>
 
-  <!-- Live Book Card Preview -->
-  <aside class="lg:sticky lg:top-22">
-    <div>
-      <span class="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Live Store Preview</span>
-      <app-note-card [note]="previewNote" />
-    </div>
-  </aside>
 </section>
+
+@if (isFileModalOpen) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upload-file-modal-title"
+    (click)="closeFileModal()"
+  >
+    <div
+      hlmCard
+      class="w-full max-w-md rounded-2xl p-6 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <h3 id="upload-file-modal-title" class="m-0 text-base font-bold text-foreground">
+          {{ editingExistingFile || editingPendingIndex !== null ? 'Edit Question Paper' : 'Upload PDF File' }}
+        </h3>
+        <button
+          type="button"
+          class="cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          [disabled]="modalUploading"
+          (click)="closeFileModal()"
+          aria-label="Close modal"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="modal-pdf-file">
+            {{ editingExistingFile || editingPendingIndex !== null ? 'Replace PDF File (Optional)' : 'PDF File *' }}
+          </label>
+          <label
+            for="modal-pdf-file"
+            class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-input bg-muted/30 px-4 py-5 text-center transition hover:border-primary"
+          >
+            <input
+              id="modal-pdf-file"
+              type="file"
+              class="hidden"
+              accept=".pdf"
+              [disabled]="modalUploading"
+              (change)="onModalFileSelected($event)"
+            />
+            <span class="text-xs font-semibold text-primary">
+              {{
+                modalFile
+                  ? modalFile.name
+                  : editingExistingFile || editingPendingIndex !== null
+                    ? 'Click to replace PDF (optional)'
+                    : 'Click to choose a PDF (up to 50 MB)'
+              }}
+            </span>
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="modal-file-name">File Name *</label>
+          <input
+            hlmInput
+            id="modal-file-name"
+            type="text"
+            class="h-10 rounded-xl px-3.5"
+            placeholder="e.g. Jurisprudence Question Paper 2083"
+            [disabled]="modalUploading"
+            [value]="modalFileName"
+            (input)="modalFileName = $any($event.target).value"
+          />
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <label hlmLabel class="text-xs font-semibold" for="modal-file-semester">Semester (Optional)</label>
+            <select
+              id="modal-file-semester"
+              class="h-10 rounded-xl border border-input bg-transparent px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+              [disabled]="modalUploading"
+              [value]="modalFileSemester"
+              (change)="modalFileSemester = $any($event.target).value"
+            >
+              <option value="">Select semester (optional)</option>
+              @for (sem of semesters; track sem) {
+                <option [value]="sem">{{ sem }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label hlmLabel class="text-xs font-semibold" for="modal-file-year">Exam Year (Optional)</label>
+            <input
+              hlmInput
+              id="modal-file-year"
+              type="number"
+              min="1900"
+              max="2200"
+              class="h-10 rounded-xl px-3.5"
+              placeholder="e.g. 2083"
+              [disabled]="modalUploading"
+              [value]="modalFileYear"
+              (input)="modalFileYear = $any($event.target).value"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="modal-file-subject-code">Subject / Paper Code (Optional)</label>
+          <input
+            hlmInput
+            id="modal-file-subject-code"
+            type="text"
+            maxlength="32"
+            class="h-10 rounded-xl px-3.5"
+            placeholder="e.g. LLB-101 or Kharidar-I"
+            [disabled]="modalUploading"
+            [value]="modalFileSubjectCode"
+            (input)="modalFileSubjectCode = $any($event.target).value"
+          />
+        </div>
+
+        @if (modalFileError) {
+          <div hlmAlert variant="destructive">
+            <p hlmAlertDescription>{{ modalFileError }}</p>
+          </div>
+        }
+
+        <div class="mt-2 flex justify-end gap-2.5">
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            class="h-9 cursor-pointer rounded-xl px-4 text-xs font-semibold"
+            [disabled]="modalUploading"
+            (click)="closeFileModal()"
+          >
+            Cancel
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            class="h-9 cursor-pointer rounded-xl px-4 text-xs font-semibold"
+            [disabled]="modalUploading"
+            (click)="submitFileModal()"
+          >
+            {{
+              modalUploading
+                ? 'Saving...'
+                : editingExistingFile || editingPendingIndex !== null
+                  ? 'Save Changes'
+                  : editingNote
+                    ? 'Upload File'
+                    : 'Add File'
+            }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

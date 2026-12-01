@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
-from app.modules.notes.models import NoteStatus
+from app.modules.notes.models import NoteStatus, NoteType
 from app.storage.service import storage_service
 
 
@@ -11,13 +11,28 @@ class NoteFileCreate(BaseModel):
     file_key: str = Field(min_length=1, max_length=500)
     file_type: str = Field(min_length=1, max_length=50)
     file_size: int = Field(gt=0)
+    exam_year: int | None = Field(default=None, ge=1900, le=2200)
+    semester: str | None = Field(default=None, max_length=40)
+    subject_code: str | None = Field(default=None, max_length=32)
     is_primary: bool = False
+
+
+class NoteFileUpdate(BaseModel):
+    file_name: str | None = Field(default=None, min_length=1, max_length=255)
+    exam_year: int | None = Field(default=None, ge=1900, le=2200)
+    semester: str | None = Field(default=None, max_length=40)
+    subject_code: str | None = Field(default=None, max_length=32)
 
 
 class NoteFileResponse(NoteFileCreate):
     id: int
     note_id: int
     created_at: datetime
+
+    @computed_field
+    @property
+    def file_url(self) -> str:
+        return storage_service.get_public_url(self.file_key)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -55,6 +70,10 @@ class NoteCreate(BaseModel):
     summary: str = Field(min_length=1)
     description: str | None = None
     semester: str | None = Field(default=None, max_length=40)
+    institution_name: str | None = Field(default=None, max_length=200)
+    note_type: NoteType = NoteType.STUDY_NOTE
+    exam_year: int | None = Field(default=None, ge=1900, le=2200)
+    subject_code: str | None = Field(default=None, max_length=32)
 
     pages: int = Field(gt=0)
     price: int = Field(default=0, ge=0)
@@ -82,6 +101,10 @@ class NoteUpdate(BaseModel):
     summary: str | None = Field(default=None, min_length=1)
     description: str | None = None
     semester: str | None = Field(default=None, max_length=40)
+    institution_name: str | None = Field(default=None, max_length=200)
+    note_type: NoteType | None = None
+    exam_year: int | None = Field(default=None, ge=1900, le=2200)
+    subject_code: str | None = Field(default=None, max_length=32)
 
     pages: int | None = Field(default=None, gt=0)
     price: int | None = Field(default=None, ge=0)
@@ -121,6 +144,10 @@ class NoteResponse(BaseModel):
     summary: str
     description: str | None
     semester: str | None
+    institution_name: str | None = None
+    note_type: NoteType
+    exam_year: int | None
+    subject_code: str | None
 
     pages: int
     price: int

@@ -3,10 +3,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_user
 from app.database.session import get_db
-from app.modules.notes.models import NoteStatus
+from app.modules.notes.models import NoteStatus, NoteType
 from app.modules.notes.schemas import (
     NoteCreate,
     NoteFileResponse,
+    NoteFileUpdate,
     NoteImageReorder,
     NoteImageResponse,
     NoteResponse,
@@ -39,6 +40,9 @@ async def list_notes(
     course_id: int | None = Query(default=None, gt=0),
     seller_id: int | None = Query(default=None, gt=0),
     status_filter: NoteStatus | None = Query(default=None, alias="status"),
+    note_type: NoteType | None = Query(default=None),
+    exam_year: int | None = Query(default=None, ge=1900, le=2200),
+    semester: str | None = Query(default=None, max_length=40),
     search: str | None = Query(default=None, min_length=1),
     db: AsyncSession = Depends(get_db),
 ):
@@ -52,6 +56,9 @@ async def list_notes(
         course_id=course_id,
         seller_id=seller_id,
         status_filter=status_filter,
+        note_type=note_type,
+        exam_year=exam_year,
+        semester=semester,
         search=search,
     )
 
@@ -194,6 +201,10 @@ async def upload_note_file(
     note_id: int,
     file: UploadFile = File(...),
     is_primary: bool = Form(default=True),
+    exam_year: int | None = Form(default=None, ge=1900, le=2200),
+    file_name: str | None = Form(default=None, min_length=1, max_length=255),
+    semester: str | None = Form(default=None, max_length=40),
+    subject_code: str | None = Form(default=None, max_length=32),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -203,6 +214,31 @@ async def upload_note_file(
         note_id=note_id,
         file=file,
         is_primary=is_primary,
+        exam_year=exam_year,
+        file_name=file_name,
+        semester=semester,
+        subject_code=subject_code,
+        current_user=current_user,
+    )
+
+
+@router.patch("/{note_id}/files/{file_id}", response_model=NoteFileResponse)
+async def update_note_file(
+    note_id: int,
+    file_id: int,
+    file_in: NoteFileUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update metadata (e.g. file_name, exam_year, semester, subject_code) for a note file (seller/owner only)."""
+    return await note_service.update_note_file(
+        db,
+        note_id=note_id,
+        file_id=file_id,
+        exam_year=file_in.exam_year,
+        file_name=file_in.file_name,
+        semester=file_in.semester,
+        subject_code=file_in.subject_code,
         current_user=current_user,
     )
 

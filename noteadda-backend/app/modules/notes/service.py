@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.notes.models import Note, NoteFile, NoteImage, NoteReview, NoteStatus
+from app.modules.notes.models import Note, NoteFile, NoteImage, NoteReview, NoteStatus, NoteType
 from app.modules.notes.repository import note_repository
 from app.modules.notes.schemas import NoteCreate, NoteReviewCreate, NoteUpdate
 from app.modules.users.models import User
@@ -102,6 +102,10 @@ class NoteService:
             summary=note_in.summary,
             description=note_in.description,
             semester=note_in.semester,
+            institution_name=note_in.institution_name.strip() if note_in.institution_name else None,
+            note_type=note_in.note_type,
+            exam_year=note_in.exam_year,
+            subject_code=note_in.subject_code.strip() if note_in.subject_code else None,
             pages=note_in.pages,
             price=note_in.price,
             original_price=note_in.original_price,
@@ -146,6 +150,9 @@ class NoteService:
         course_id: int | None = None,
         seller_id: int | None = None,
         status_filter: NoteStatus | None = None,
+        note_type: NoteType | None = None,
+        exam_year: int | None = None,
+        semester: str | None = None,
         search: str | None = None,
     ) -> Sequence[Note]:
         return await self.repo.list_notes(
@@ -157,6 +164,9 @@ class NoteService:
             course_id=course_id,
             seller_id=seller_id,
             status=status_filter,
+            note_type=note_type,
+            exam_year=exam_year,
+            semester=semester,
             search=search,
         )
 
@@ -320,21 +330,29 @@ class NoteService:
         note_id: int,
         file: UploadFile,
         is_primary: bool = True,
+        exam_year: int | None = None,
+        file_name: str | None = None,
+        semester: str | None = None,
+        subject_code: str | None = None,
         current_user: User,
     ) -> NoteFile:
         """Upload a study note document to R2 and save its metadata."""
         await self._get_owned_note(db, note_id, current_user, action="update")
         uploaded = await storage_service.upload_file(file, folder=f"notes/{note_id}/files")
+        resolved_name = (file_name.strip() if file_name and file_name.strip() else uploaded.file_name)[:255]
 
         try:
             if is_primary:
                 await self.repo.clear_primary_file(db, note_id)
             note_file = NoteFile(
                 note_id=note_id,
-                file_name=uploaded.file_name[:255],
+                file_name=resolved_name,
                 file_key=uploaded.key,
                 file_type=uploaded.file_type[:50],
                 file_size=uploaded.file_size,
+                exam_year=exam_year,
+                semester=semester.strip()[:40] if semester and semester.strip() else None,
+                subject_code=subject_code.strip()[:32] if subject_code and subject_code.strip() else None,
                 is_primary=is_primary,
             )
             return await self.repo.add_file(db, note_file)
@@ -344,6 +362,38 @@ class NoteService:
             except Exception:
                 logger.warning("Failed to clean up R2 object '%s' after DB error", uploaded.key, exc_info=True)
             raise
+
+    async def update_note_file(
+        self,
+        db: AsyncSession,
+        *,
+        note_id: int,
+        file_id: int,
+        exam_year: int | None,
+        file_name: str | None = None,
+        semester: str | None = None,
+        subject_code: str | None = None,
+        current_user: User,
+    ) -> NoteFile:
+        """Update metadata (e.g. file_name, exam_year, semester, subject_code) for a single uploaded note file."""
+        await self._get_owned_note(db, note_id, current_user, action="update")
+        note_file = await self.repo.get_file_by_id(db, note_id, file_id)
+        if not note_file:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Note file not found",
+            )
+        cleaned_name = file_name.strip()[:255] if file_name and file_name.strip() else None
+        cleaned_sem = semester.strip()[:40] if semester and semester.strip() else None
+        cleaned_code = subject_code.strip()[:32] if subject_code and subject_code.strip() else None
+        return await self.repo.update_file(
+            db,
+            note_file,
+            exam_year=exam_year,
+            file_name=cleaned_name,
+            semester=cleaned_sem,
+            subject_code=cleaned_code,
+        )
 
     async def delete_note_file(
         self,

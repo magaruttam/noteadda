@@ -45,7 +45,7 @@ export class SellerDashboardComponent implements OnInit {
 
   categories: CategoryApiResponse[] = [];
   sellerNotes: SellerNote[] = [];
-  activeTab: 'overview' | 'create' = 'overview';
+  isFormModalOpen = false;
   statusFilter: 'all' | SellerNoteStatus = 'all';
   searchQuery = '';
   editingNote: SellerNote | null = null;
@@ -98,14 +98,19 @@ export class SellerDashboardComponent implements OnInit {
     return avg.toFixed(1);
   }
 
-  openCreateTab(): void {
+  openCreateModal(): void {
     this.editingNote = null;
-    this.activeTab = 'create';
+    this.isFormModalOpen = true;
   }
 
   editNote(note: SellerNote): void {
     this.editingNote = note;
-    this.activeTab = 'create';
+    this.isFormModalOpen = true;
+  }
+
+  closeFormModal(): void {
+    this.isFormModalOpen = false;
+    this.editingNote = null;
   }
 
   onNoteSaved(event: SellerNoteSavedEvent): void {
@@ -125,7 +130,7 @@ export class SellerDashboardComponent implements OnInit {
     }
 
     this.editingNote = null;
-    this.activeTab = 'overview';
+    this.isFormModalOpen = false;
     this.showToast(event.message);
     this.cdr.markForCheck();
   }
@@ -252,6 +257,7 @@ export class SellerDashboardComponent implements OnInit {
       badge: badgeOverride?.trim() || base.badge,
       status: apiNote.status === 'published' ? 'published' : 'draft',
       fileName: apiNote.files?.[0]?.file_name || 'study-notes.pdf',
+      files: apiNote.files ?? [],
       images: apiNote.images ?? [],
       updatedAt: apiNote.updated_at.slice(0, 10),
     };

@@ -15,16 +15,24 @@ import {
   NoteCreatePayload,
   NoteFileResponse,
   NoteImageResponse,
+  NoteType,
   NoteUpdatePayload,
 } from '../../../../core/models/note.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotesService } from '../../../../core/services/notes.service';
-import { NoteCardComponent } from '../../../marketplace/components/note-card/note-card';
 import { SellerNote, SellerNoteStatus } from '../../models/seller-note.model';
 
 interface PendingNoteImage {
   file: File;
   previewUrl: string;
+}
+
+interface PendingNoteFile {
+  file: File;
+  fileName: string;
+  examYear: number | null;
+  semester: string | null;
+  subjectCode: string | null;
 }
 
 export interface SellerNoteSavedEvent {
@@ -42,7 +50,6 @@ export interface SellerNoteSavedEvent {
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    NoteCardComponent,
     HlmAlertImports,
     HlmBadgeImports,
     HlmCardImports,
@@ -90,8 +97,22 @@ export class SellerNoteFormComponent implements OnChanges {
   ];
 
   selectedFileName = '';
-  selectedFile: File | null = null;
+  selectedFiles: PendingNoteFile[] = [];
+  noteFiles: NoteFileResponse[] = [];
   fileError = '';
+  fileDeletingId: number | null = null;
+  fileSavingId: number | null = null;
+
+  isFileModalOpen = false;
+  editingExistingFile: NoteFileResponse | null = null;
+  editingPendingIndex: number | null = null;
+  modalFile: File | null = null;
+  modalFileName = '';
+  modalFileYear: string = '';
+  modalFileSemester = '';
+  modalFileSubjectCode = '';
+  modalFileError = '';
+  modalUploading = false;
   noteImages: NoteImageResponse[] = [];
   pendingImages: PendingNoteImage[] = [];
   imageUploading = false;
@@ -99,13 +120,16 @@ export class SellerNoteFormComponent implements OnChanges {
   isSubmitting = false;
 
   readonly noteForm = this.fb.nonNullable.group({
+    noteType: ['study_note' as NoteType, [Validators.required]],
     title: ['', [Validators.required, Validators.minLength(5)]],
     course: [''],
     categoryId: [0, [Validators.required, Validators.min(1)]],
     semester: [''],
+    examYear: [null as number | null, [Validators.min(1900), Validators.max(2200)]],
+    subjectCode: [''],
     university: [''],
     pages: [null as number | null, [Validators.required, Validators.min(1)]],
-    price: [null as number | null, [Validators.required, Validators.min(20)]],
+    price: [0 as number | null, [Validators.required, Validators.min(0)]],
     originalPrice: [null as number | null],
     color: ['indigo', [Validators.required]],
     badge: [''],
@@ -118,16 +142,20 @@ export class SellerNoteFormComponent implements OnChanges {
       this.clearPendingImages();
       this.imageError = '';
       this.fileError = '';
-      this.selectedFile = null;
+      this.selectedFiles = [];
 
       if (this.editingNote) {
         this.selectedFileName = this.editingNote.fileName;
+        this.noteFiles = [...(this.editingNote.files ?? [])];
         this.noteImages = [...this.editingNote.images];
         this.noteForm.patchValue({
+          noteType: this.editingNote.noteType ?? 'study_note',
           title: this.editingNote.title,
           course: this.editingNote.course,
           categoryId: this.editingNote.categoryId,
           semester: this.editingNote.semester,
+          examYear: this.editingNote.examYear ?? null,
+          subjectCode: this.editingNote.subjectCode ?? '',
           university: this.editingNote.university,
           pages: this.editingNote.pages,
           price: this.editingNote.price,
@@ -139,15 +167,19 @@ export class SellerNoteFormComponent implements OnChanges {
         });
       } else {
         this.selectedFileName = '';
+        this.noteFiles = [];
         this.noteImages = [];
         this.noteForm.reset({
+          noteType: 'study_note',
           title: '',
           course: '',
           categoryId: this.categories[0]?.id ?? 0,
           semester: '',
+          examYear: null,
+          subjectCode: '',
           university: '',
           pages: null,
-          price: null,
+          price: 0,
           originalPrice: null,
           color: 'indigo',
           badge: '',
@@ -174,6 +206,9 @@ export class SellerNoteFormComponent implements OnChanges {
       seller: 'You',
       category: selectedCategory?.slug || 'general',
       categoryId: Number(raw.categoryId) || 0,
+      noteType: raw.noteType,
+      examYear: raw.noteType === 'past_question' && raw.examYear ? Number(raw.examYear) : null,
+      subjectCode: raw.noteType === 'past_question' ? raw.subjectCode.trim() || null : null,
       pages: Number(raw.pages) || 1,
       price: Number(raw.price) || 0,
       originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
@@ -191,31 +226,380 @@ export class SellerNoteFormComponent implements OnChanges {
     };
   }
 
-  onFileSelected(event: Event): void {
+  openFileModal(): void {
+    this.isFileModalOpen = true;
+    this.editingExistingFile = null;
+    this.editingPendingIndex = null;
+    this.modalFile = null;
+    this.modalFileName = '';
+    this.modalFileYear = '';
+    this.modalFileSemester = '';
+    this.modalFileSubjectCode = '';
+    this.modalFileError = '';
+  }
+
+  openEditExistingFileModal(file: NoteFileResponse): void {
+    this.isFileModalOpen = true;
+    this.editingExistingFile = file;
+    this.editingPendingIndex = null;
+    this.modalFile = null;
+    this.modalFileName = file.file_name;
+    this.modalFileYear = file.exam_year ? String(file.exam_year) : '';
+    this.modalFileSemester = file.semester ?? '';
+    this.modalFileSubjectCode = file.subject_code ?? '';
+    this.modalFileError = '';
+  }
+
+  openEditPendingFileModal(index: number): void {
+    const item = this.selectedFiles[index];
+    if (!item) return;
+    this.isFileModalOpen = true;
+    this.editingExistingFile = null;
+    this.editingPendingIndex = index;
+    this.modalFile = null;
+    this.modalFileName = item.fileName;
+    this.modalFileYear = item.examYear ? String(item.examYear) : '';
+    this.modalFileSemester = item.semester ?? '';
+    this.modalFileSubjectCode = item.subjectCode ?? '';
+    this.modalFileError = '';
+  }
+
+  closeFileModal(): void {
+    if (this.modalUploading) return;
+    this.isFileModalOpen = false;
+    this.editingExistingFile = null;
+    this.editingPendingIndex = null;
+    this.modalFile = null;
+    this.modalFileName = '';
+    this.modalFileYear = '';
+    this.modalFileSemester = '';
+    this.modalFileSubjectCode = '';
+    this.modalFileError = '';
+  }
+
+  onModalFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
 
-    this.fileError = '';
+    this.modalFileError = '';
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      this.fileError = 'Only PDF files are supported.';
-      input.value = '';
+      this.modalFileError = 'Only PDF files are supported.';
       return;
     }
     if (file.size === 0) {
-      this.fileError = 'Selected PDF file is empty.';
-      input.value = '';
+      this.modalFileError = 'Selected PDF file is empty.';
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
-      this.fileError = `File "${file.name}" exceeds the 50 MB limit.`;
-      input.value = '';
+      this.modalFileError = `File "${file.name}" exceeds the 50 MB limit.`;
       return;
     }
 
-    this.selectedFile = file;
-    this.selectedFileName = file.name;
+    this.modalFile = file;
+    if (!this.modalFileName.trim()) {
+      this.modalFileName = file.name;
+    }
+    const detectedYear = this.extractYearFromFilename(file.name);
+    if (detectedYear && !this.modalFileYear.trim()) {
+      this.modalFileYear = String(detectedYear);
+    }
+  }
+
+  submitFileModal(): void {
+    const isEditing = this.editingExistingFile !== null || this.editingPendingIndex !== null;
+    if (!isEditing && !this.modalFile) {
+      this.modalFileError = 'Please choose a PDF file.';
+      return;
+    }
+
+    const cleanName =
+      this.modalFileName.trim() ||
+      this.modalFile?.name ||
+      this.editingExistingFile?.file_name ||
+      '';
+    if (!cleanName) {
+      this.modalFileError = 'Please enter a file name.';
+      return;
+    }
+
+    const trimmedYear = this.modalFileYear.trim();
+    const parsedYear = Number(trimmedYear);
+    const examYear =
+      trimmedYear && Number.isInteger(parsedYear) && parsedYear >= 1900 && parsedYear <= 2200
+        ? parsedYear
+        : null;
+
+    if (trimmedYear && examYear === null) {
+      this.modalFileError = 'Please enter a valid 4-digit year (1900–2200) or leave it blank.';
+      return;
+    }
+
+    const trimmedSemester = this.modalFileSemester.trim() || null;
+    const trimmedSubjectCode = this.modalFileSubjectCode.trim() || null;
+
+    if (this.editingExistingFile && this.editingNote && this.isNumericId(this.editingNote.id)) {
+      const noteId = Number(this.editingNote.id);
+      const targetFile = this.editingExistingFile;
+      this.modalUploading = true;
+      this.modalFileError = '';
+
+      if (this.modalFile) {
+        this.notesService
+          .uploadNoteFile(
+            noteId,
+            this.modalFile,
+            targetFile.is_primary,
+            examYear,
+            cleanName,
+            trimmedSemester,
+            trimmedSubjectCode,
+          )
+          .subscribe({
+            next: (uploaded) => {
+              this.notesService.deleteNoteFile(noteId, targetFile.id).subscribe({
+                next: () => {
+                  this.noteFiles = this.noteFiles.map((f) =>
+                    f.id === targetFile.id ? uploaded : f,
+                  );
+                  this.modalUploading = false;
+                  this.closeFileModal();
+                  this.notify.emit(`Updated "${uploaded.file_name}".`);
+                  this.cdr.markForCheck();
+                },
+                error: () => {
+                  this.noteFiles = [...this.noteFiles, uploaded];
+                  this.modalUploading = false;
+                  this.closeFileModal();
+                  this.notify.emit(`Uploaded "${uploaded.file_name}".`);
+                  this.cdr.markForCheck();
+                },
+              });
+            },
+            error: (err) => {
+              this.modalUploading = false;
+              this.modalFileError = this.authService.extractErrorMessage(
+                err,
+                'Failed to replace PDF.',
+              );
+              this.cdr.markForCheck();
+            },
+          });
+      } else {
+        this.notesService
+          .updateNoteFile(
+            noteId,
+            targetFile.id,
+            examYear,
+            cleanName,
+            trimmedSemester,
+            trimmedSubjectCode,
+          )
+          .subscribe({
+          next: (updated) => {
+            this.noteFiles = this.noteFiles.map((f) => (f.id === updated.id ? updated : f));
+            this.modalUploading = false;
+            this.closeFileModal();
+            this.notify.emit(`Updated "${updated.file_name}".`);
+            this.cdr.markForCheck();
+          },
+          error: (err) => {
+            this.modalUploading = false;
+            this.modalFileError = this.authService.extractErrorMessage(
+              err,
+              'Failed to update file.',
+            );
+            this.cdr.markForCheck();
+          },
+        });
+      }
+      return;
+    }
+
+    if (this.editingPendingIndex !== null) {
+      const existing = this.selectedFiles[this.editingPendingIndex];
+      if (existing) {
+        this.selectedFiles[this.editingPendingIndex] = {
+          file: this.modalFile ?? existing.file,
+          fileName: cleanName,
+          examYear,
+          semester: trimmedSemester,
+          subjectCode: trimmedSubjectCode,
+        };
+        this.selectedFileName = this.selectedFiles.map((f) => f.fileName).join(', ');
+      }
+      this.closeFileModal();
+      return;
+    }
+
+    if (!this.modalFile) return;
+
+    if (this.editingNote && this.isNumericId(this.editingNote.id) && this.authService.isAuthenticated()) {
+      const noteId = Number(this.editingNote.id);
+      this.modalUploading = true;
+      this.modalFileError = '';
+      this.notesService
+        .uploadNoteFile(
+          noteId,
+          this.modalFile,
+          this.noteFiles.length === 0,
+          examYear,
+          cleanName,
+          trimmedSemester,
+          trimmedSubjectCode,
+        )
+        .subscribe({
+          next: (uploaded) => {
+            this.noteFiles = [...this.noteFiles, uploaded];
+            this.selectedFileName = this.noteFiles[0]?.file_name || cleanName;
+            this.modalUploading = false;
+            this.closeFileModal();
+            this.notify.emit(`Uploaded "${uploaded.file_name}".`);
+            this.cdr.markForCheck();
+          },
+          error: (err) => {
+            this.modalUploading = false;
+            this.modalFileError = this.authService.extractErrorMessage(err, 'Failed to upload PDF.');
+            this.cdr.markForCheck();
+          },
+        });
+      return;
+    }
+
+    this.selectedFiles = [
+      ...this.selectedFiles,
+      {
+        file: this.modalFile,
+        fileName: cleanName,
+        examYear,
+        semester: trimmedSemester,
+        subjectCode: trimmedSubjectCode,
+      },
+    ];
+    this.selectedFileName = this.selectedFiles.map((f) => f.fileName).join(', ');
+    this.closeFileModal();
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+
+    this.fileError = '';
+    const validFiles: File[] = [];
+
+    for (const file of files) {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        this.fileError = `File "${file.name}" is not a PDF. Only PDF files are supported.`;
+        return;
+      }
+      if (file.size === 0) {
+        this.fileError = `Selected PDF file "${file.name}" is empty.`;
+        return;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        this.fileError = `File "${file.name}" exceeds the 50 MB limit.`;
+        return;
+      }
+      const alreadyQueued = this.selectedFiles.some(
+        (existing) => existing.file.name === file.name && existing.file.size === file.size,
+      );
+      if (!alreadyQueued) {
+        validFiles.push(file);
+      }
+    }
+
+    const defaultYear = this.noteForm.controls.examYear.value;
+    const mappedFiles: PendingNoteFile[] = validFiles.map((file) => ({
+      file,
+      fileName: file.name,
+      examYear: this.extractYearFromFilename(file.name) ?? defaultYear ?? null,
+      semester: null,
+      subjectCode: null,
+    }));
+
+    this.selectedFiles = [...this.selectedFiles, ...mappedFiles];
+    this.selectedFileName =
+      this.selectedFiles.length > 0 ? this.selectedFiles.map((f) => f.fileName).join(', ') : '';
+  }
+
+  private extractYearFromFilename(filename: string): number | null {
+    const match = filename.match(/\b(19\d{2}|20\d{2}|21\d{2})\b/);
+    return match ? Number(match[1]) : null;
+  }
+
+  onPendingFileYearChange(index: number, rawValue: string): void {
+    const parsed = Number(rawValue);
+    this.selectedFiles[index].examYear =
+      rawValue.trim() && Number.isInteger(parsed) && parsed >= 1900 && parsed <= 2200 ? parsed : null;
+  }
+
+  onExistingFileYearChange(file: NoteFileResponse, rawValue: string): void {
+    if (!this.editingNote || !this.isNumericId(this.editingNote.id)) return;
+    const trimmed = rawValue.trim();
+    const parsed = Number(trimmed);
+    const nextYear =
+      trimmed && Number.isInteger(parsed) && parsed >= 1900 && parsed <= 2200 ? parsed : null;
+
+    if (trimmed && nextYear === null) {
+      this.fileError = 'Please enter a valid 4-digit year (1900–2200) or leave it blank.';
+      return;
+    }
+
+    const noteId = Number(this.editingNote.id);
+    this.fileError = '';
+    this.fileSavingId = file.id;
+    this.notesService.updateNoteFile(noteId, file.id, nextYear).subscribe({
+      next: (updated) => {
+        this.noteFiles = this.noteFiles.map((item) => (item.id === updated.id ? updated : item));
+        this.fileSavingId = null;
+        this.notify.emit(
+          nextYear
+            ? `Updated year (${nextYear}) for "${updated.file_name}".`
+            : `Cleared year for "${updated.file_name}".`,
+        );
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.fileSavingId = null;
+        this.fileError = this.authService.extractErrorMessage(err, 'Failed to update file year.');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  removePendingFile(index: number): void {
+    this.selectedFiles.splice(index, 1);
+    this.selectedFileName =
+      this.selectedFiles.length > 0
+        ? this.selectedFiles.map((f) => f.fileName).join(', ')
+        : this.noteFiles[0]?.file_name || '';
+  }
+
+  deleteExistingFile(file: NoteFileResponse): void {
+    if (!this.editingNote || !this.isNumericId(this.editingNote.id) || this.fileDeletingId !== null) {
+      return;
+    }
+    const noteId = Number(this.editingNote.id);
+    this.fileDeletingId = file.id;
+    this.fileError = '';
+    this.notesService.deleteNoteFile(noteId, file.id).subscribe({
+      next: () => {
+        this.noteFiles = this.noteFiles.filter((item) => item.id !== file.id);
+        this.fileDeletingId = null;
+        this.notify.emit(`Deleted "${file.file_name}".`);
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.fileDeletingId = null;
+        this.fileError = this.authService.extractErrorMessage(err, 'Failed to delete file.');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   onNoteImagesSelected(event: Event): void {
@@ -356,6 +740,10 @@ export class SellerNoteFormComponent implements OnChanges {
         summary: raw.summary.trim(),
         description: raw.summary.trim(),
         semester: raw.semester.trim() || null,
+        institution_name: raw.university.trim() || null,
+        note_type: raw.noteType,
+        exam_year: raw.noteType === 'past_question' && raw.examYear ? Number(raw.examYear) : null,
+        subject_code: raw.noteType === 'past_question' ? raw.subjectCode.trim() || null : null,
         pages: Number(raw.pages),
         price,
         original_price: originalPrice,
@@ -363,20 +751,36 @@ export class SellerNoteFormComponent implements OnChanges {
       };
 
       this.isSubmitting = true;
-      const pendingFile = this.selectedFile;
+      const pendingFiles = [...this.selectedFiles];
       this.notesService.updateNote(noteId, updatePayload).subscribe({
         next: (updated) => {
-          const fileUpload$ = pendingFile
-            ? this.notesService.uploadNoteFile(noteId, pendingFile, true)
-            : of(null as NoteFileResponse | null);
+          const filesUpload$ = pendingFiles.length
+            ? from(pendingFiles).pipe(
+                concatMap((item, index) =>
+                  this.notesService.uploadNoteFile(
+                    noteId,
+                    item.file,
+                    index === 0 && this.noteFiles.length === 0,
+                    item.examYear,
+                    item.fileName,
+                    item.semester,
+                    item.subjectCode,
+                  ),
+                ),
+                toArray(),
+              )
+            : of([] as NoteFileResponse[]);
 
-          fileUpload$.subscribe({
-            next: (uploadedFile) => {
+          filesUpload$.subscribe({
+            next: (uploadedFiles) => {
               this.isSubmitting = false;
-              this.selectedFile = null;
-              const mergedFiles = uploadedFile
-                ? [uploadedFile, ...updated.files.filter((f) => f.id !== uploadedFile.id)]
-                : updated.files;
+              this.selectedFiles = [];
+              this.noteFiles = [...this.noteFiles, ...uploadedFiles];
+              const uploadedIds = new Set(uploadedFiles.map((f) => f.id));
+              const mergedFiles = [
+                ...this.noteFiles.filter((f) => !uploadedIds.has(f.id)),
+                ...uploadedFiles,
+              ];
               this.saved.emit({
                 apiNote: { ...updated, files: mergedFiles },
                 isEdit: true,
@@ -421,6 +825,10 @@ export class SellerNoteFormComponent implements OnChanges {
       summary: raw.summary.trim(),
       description: raw.summary.trim(),
       semester: raw.semester.trim() || null,
+      institution_name: raw.university.trim() || null,
+      note_type: raw.noteType,
+      exam_year: raw.noteType === 'past_question' && raw.examYear ? Number(raw.examYear) : null,
+      subject_code: raw.noteType === 'past_question' ? raw.subjectCode.trim() || null : null,
       pages: Number(raw.pages),
       price,
       original_price: originalPrice,
@@ -430,7 +838,7 @@ export class SellerNoteFormComponent implements OnChanges {
     };
 
     this.isSubmitting = true;
-    const pendingFile = this.selectedFile;
+    const pendingFiles = [...this.selectedFiles];
     this.notesService.createNote(createPayload).subscribe({
       next: (created) => {
         const filesToUpload = this.pendingImages.map((p) => p.file);
@@ -441,19 +849,32 @@ export class SellerNoteFormComponent implements OnChanges {
             )
           : of([] as NoteImageResponse[]);
 
-        const fileUpload$ = pendingFile
-          ? this.notesService.uploadNoteFile(created.id, pendingFile, true)
-          : of(null as NoteFileResponse | null);
+        const filesUpload$ = pendingFiles.length
+          ? from(pendingFiles).pipe(
+              concatMap((item, index) =>
+                this.notesService.uploadNoteFile(
+                  created.id,
+                  item.file,
+                  index === 0,
+                  item.examYear,
+                  item.fileName,
+                  item.semester,
+                  item.subjectCode,
+                ),
+              ),
+              toArray(),
+            )
+          : of([] as NoteFileResponse[]);
 
-        forkJoin({ file: fileUpload$, images: imagesUpload$ }).subscribe({
-          next: ({ file: uploadedFile, images: uploadedImages }) => {
+        forkJoin({ files: filesUpload$, images: imagesUpload$ }).subscribe({
+          next: ({ files: uploadedFiles, images: uploadedImages }) => {
             this.isSubmitting = false;
-            this.selectedFile = null;
+            this.selectedFiles = [];
             this.clearPendingImages();
             this.saved.emit({
               apiNote: {
                 ...created,
-                files: uploadedFile ? [uploadedFile] : created.files,
+                files: uploadedFiles.length ? uploadedFiles : created.files,
                 images: uploadedImages,
               },
               isEdit: false,
@@ -470,7 +891,7 @@ export class SellerNoteFormComponent implements OnChanges {
           },
           error: (uploadErr) => {
             this.isSubmitting = false;
-            this.selectedFile = null;
+            this.selectedFiles = [];
             this.clearPendingImages();
             this.saved.emit({
               apiNote: created,

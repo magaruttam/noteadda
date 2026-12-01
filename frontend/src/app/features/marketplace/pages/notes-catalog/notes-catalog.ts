@@ -5,6 +5,7 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { forkJoin } from 'rxjs';
+import { NoteType } from '../../../../core/models/note.model';
 import { NotesService } from '../../../../core/services/notes.service';
 import { SiteFooterComponent } from '../../../../shared/components/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../../../shared/components/site-header/site-header';
@@ -36,7 +37,7 @@ export class NotesCatalogComponent implements OnInit {
   private readonly notesService = inject(NotesService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  categories: MarketplaceCategory[] = [{ id: 'all', label: 'All Notes', count: '0' }];
+  categories: MarketplaceCategory[] = [{ id: 'all', label: 'All Materials', count: '0' }];
   notes: Note[] = [];
 
   institutes: string[] = [];
@@ -47,6 +48,10 @@ export class NotesCatalogComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
         this.searchQuery = params.get('q') ?? '';
+        const typeParam = params.get('type');
+        if (typeParam === 'study_note' || typeParam === 'past_question') {
+          this.activeNoteType = typeParam;
+        }
         this.cdr.markForCheck();
       });
 
@@ -63,7 +68,7 @@ export class NotesCatalogComponent implements OnInit {
           this.notesService.mapApiNoteToMarketplaceNote(n, undefined, slugById),
         );
         this.categories = [
-          { id: 'all', label: 'All Notes', count: String(this.notes.length) },
+          { id: 'all', label: 'All Materials', count: String(this.notes.length) },
           ...apiCats.map((cat) => ({
             id: cat.slug,
             label: cat.name,
@@ -92,6 +97,7 @@ export class NotesCatalogComponent implements OnInit {
 
   searchQuery = '';
   activeCategory = 'all';
+  activeNoteType: 'all' | NoteType = 'all';
   selectedInstitute = 'all';
   selectedCourse = 'all';
   sortBy: SortOption = 'popular';
@@ -106,6 +112,7 @@ export class NotesCatalogComponent implements OnInit {
     return (
       Boolean(this.searchQuery.trim()) ||
       this.activeCategory !== 'all' ||
+      this.activeNoteType !== 'all' ||
       this.selectedInstitute !== 'all' ||
       this.selectedCourse !== 'all'
     );
@@ -115,16 +122,25 @@ export class NotesCatalogComponent implements OnInit {
     const query = this.searchQuery.trim().toLowerCase();
     const filtered = this.notes.filter((note) => {
       const matchesCategory = this.activeCategory === 'all' || note.category === this.activeCategory;
+      const matchesType =
+        this.activeNoteType === 'all' || (note.noteType ?? 'study_note') === this.activeNoteType;
       const matchesInstitute =
         this.selectedInstitute === 'all' || note.university === this.selectedInstitute;
       const matchesCourse = this.selectedCourse === 'all' || note.course === this.selectedCourse;
       const matchesQuery =
         !query ||
-        [note.title, note.course, note.university, note.seller, note.semester, note.summary].some(
-          (value) => value.toLowerCase().includes(query),
-        );
+        [
+          note.title,
+          note.course,
+          note.university,
+          note.seller,
+          note.semester,
+          note.summary,
+          note.subjectCode ?? '',
+          note.examYear ? String(note.examYear) : '',
+        ].some((value) => value.toLowerCase().includes(query));
 
-      return matchesCategory && matchesInstitute && matchesCourse && matchesQuery;
+      return matchesCategory && matchesType && matchesInstitute && matchesCourse && matchesQuery;
     });
 
     return filtered.sort((a, b) => {
@@ -147,6 +163,10 @@ export class NotesCatalogComponent implements OnInit {
 
   onCategorySelect(category: string): void {
     this.activeCategory = category;
+  }
+
+  onNoteTypeSelect(noteType: 'all' | NoteType): void {
+    this.activeNoteType = noteType;
   }
 
   toggleDropdown(key: DropdownKey): void {

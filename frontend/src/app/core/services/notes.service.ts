@@ -97,11 +97,47 @@ export class NotesService {
     return this.http.delete<void>(`${this.notesUrl}/${noteId}/images/${imageId}`);
   }
 
-  uploadNoteFile(noteId: number, file: File, isPrimary = true): Observable<NoteFileResponse> {
+  uploadNoteFile(
+    noteId: number,
+    file: File,
+    isPrimary = true,
+    examYear?: number | null,
+    fileName?: string | null,
+    semester?: string | null,
+    subjectCode?: string | null,
+  ): Observable<NoteFileResponse> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('is_primary', String(isPrimary));
+    if (examYear !== undefined && examYear !== null) {
+      formData.append('exam_year', String(examYear));
+    }
+    if (fileName?.trim()) {
+      formData.append('file_name', fileName.trim());
+    }
+    if (semester?.trim()) {
+      formData.append('semester', semester.trim());
+    }
+    if (subjectCode?.trim()) {
+      formData.append('subject_code', subjectCode.trim());
+    }
     return this.http.post<NoteFileResponse>(`${this.notesUrl}/${noteId}/files`, formData);
+  }
+
+  updateNoteFile(
+    noteId: number,
+    fileId: number,
+    examYear: number | null,
+    fileName?: string | null,
+    semester?: string | null,
+    subjectCode?: string | null,
+  ): Observable<NoteFileResponse> {
+    return this.http.patch<NoteFileResponse>(`${this.notesUrl}/${noteId}/files/${fileId}`, {
+      exam_year: examYear,
+      semester: semester?.trim() || null,
+      subject_code: subjectCode?.trim() || null,
+      ...(fileName?.trim() ? { file_name: fileName.trim() } : {}),
+    });
   }
 
   deleteNoteFile(noteId: number, fileId: number): Observable<void> {
@@ -151,12 +187,17 @@ export class NotesService {
       title: apiNote.title,
       course: apiNote.course_id ? `Course #${apiNote.course_id}` : 'Study Notes',
       semester: apiNote.semester || 'All Semesters',
-      university: apiNote.institution_id ? `Institute #${apiNote.institution_id}` : 'NoteAdda',
+      university:
+        apiNote.institution_name ||
+        (apiNote.institution_id ? `Institute #${apiNote.institution_id}` : 'NoteAdda'),
       seller:
         apiNote.seller?.username ||
         apiNote.seller?.full_name ||
         (isOwner ? 'You' : `Seller #${apiNote.seller_id}`),
       category: categorySlugById?.[apiNote.category_id] ?? this.getCategorySlugFromId(apiNote.category_id),
+      noteType: apiNote.note_type ?? 'study_note',
+      examYear: apiNote.exam_year,
+      subjectCode: apiNote.subject_code,
       pages: apiNote.pages,
       price: apiNote.price,
       originalPrice: apiNote.original_price ?? undefined,
@@ -165,7 +206,14 @@ export class NotesService {
       downloads: apiNote.downloads_count,
       color: COVER_COLORS[apiNote.id % COVER_COLORS.length],
       coverImageUrl: apiNote.images?.[0]?.image_url,
-      badge: apiNote.status !== 'published' ? apiNote.status.toUpperCase() : undefined,
+      badge:
+        apiNote.status !== 'published'
+          ? apiNote.status.toUpperCase()
+          : apiNote.note_type === 'past_question'
+            ? apiNote.exam_year
+              ? `Past Paper • ${apiNote.exam_year}`
+              : 'Past Paper'
+            : undefined,
       summary: apiNote.summary,
     };
   }

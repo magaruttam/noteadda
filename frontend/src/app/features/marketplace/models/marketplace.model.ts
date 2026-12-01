@@ -1,3 +1,5 @@
+import { NoteType } from '../../../core/models/note.model';
+
 export interface Note {
   id: string;
   title: string;
@@ -6,6 +8,9 @@ export interface Note {
   university: string;
   seller: string;
   category: string;
+  noteType?: NoteType;
+  examYear?: number | null;
+  subjectCode?: string | null;
   pages: number;
   price: number;
   originalPrice?: number;

@@ -15,8 +15,34 @@
           <h1 class="m-0 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">All Study Notes &amp; Books</h1>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Filter by institute, course, or keyword to find the exact material for your exam.</p>
         </div>
-        <div hlmBadge variant="outline" class="bg-card px-3.5 py-1.5 text-xs text-muted-foreground">
-          Showing <strong class="mx-1 text-foreground">{{ filteredNotes.length }}</strong> of {{ notes.length }} books
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+            [class]="activeNoteType === 'all' ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground'"
+            (click)="onNoteTypeSelect('all')"
+          >
+            All Types
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+            [class]="activeNoteType === 'study_note' ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground'"
+            (click)="onNoteTypeSelect('study_note')"
+          >
+            Study Notes
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+            [class]="activeNoteType === 'past_question' ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground'"
+            (click)="onNoteTypeSelect('past_question')"
+          >
+            Past Questions
+          </button>
+          <div hlmBadge variant="outline" class="bg-card px-3.5 py-1.5 text-xs text-muted-foreground">
+            Showing <strong class="mx-1 text-foreground">{{ filteredNotes.length }}</strong> of {{ notes.length }} items
+          </div>
         </div>
       </div>
     </div>

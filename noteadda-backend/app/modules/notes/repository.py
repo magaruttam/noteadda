@@ -6,7 +6,7 @@ from sqlalchemy.orm import selectinload
 
 from app.modules.categories.models import Category
 from app.modules.institutions.models import Course, Institution
-from app.modules.notes.models import Note, NoteFavorite, NoteFile, NoteImage, NoteReview, NoteStatus
+from app.modules.notes.models import Note, NoteFavorite, NoteFile, NoteImage, NoteReview, NoteStatus, NoteType
 
 
 class NoteRepository:
@@ -37,6 +37,9 @@ class NoteRepository:
         course_id: int | None = None,
         seller_id: int | None = None,
         status: NoteStatus | None = None,
+        note_type: NoteType | None = None,
+        exam_year: int | None = None,
+        semester: str | None = None,
         search: str | None = None,
     ) -> Sequence[Note]:
         stmt = (
@@ -57,10 +60,20 @@ class NoteRepository:
             stmt = stmt.where(Note.seller_id == seller_id)
         if status is not None:
             stmt = stmt.where(Note.status == status)
+        if note_type is not None:
+            stmt = stmt.where(Note.note_type == note_type)
+        if exam_year is not None:
+            stmt = stmt.where(Note.exam_year == exam_year)
+        if semester:
+            stmt = stmt.where(Note.semester == semester)
         if search:
             pattern = f"%{search}%"
             stmt = stmt.where(
-                or_(Note.title.ilike(pattern), Note.summary.ilike(pattern))
+                or_(
+                    Note.title.ilike(pattern),
+                    Note.summary.ilike(pattern),
+                    Note.subject_code.ilike(pattern),
+                )
             )
 
         result = await db.execute(stmt)
@@ -210,6 +223,25 @@ class NoteRepository:
         )
         result = await db.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def update_file(
+        self,
+        db: AsyncSession,
+        note_file: NoteFile,
+        *,
+        exam_year: int | None,
+        file_name: str | None = None,
+        semester: str | None = None,
+        subject_code: str | None = None,
+    ) -> NoteFile:
+        note_file.exam_year = exam_year
+        note_file.semester = semester
+        note_file.subject_code = subject_code
+        if file_name is not None:
+            note_file.file_name = file_name
+        await db.flush()
+        await db.refresh(note_file)
+        return note_file
 
     async def delete_file(self, db: AsyncSession, note_file: NoteFile) -> None:
         await db.delete(note_file)

@@ -18,7 +18,7 @@ from sqlalchemy import (
     text,
 )
 from typing import TYPE_CHECKING
-from sqlalchemy.dialects.mysql import BIGINT, INTEGER
+from sqlalchemy.dialects.mysql import BIGINT, INTEGER, SMALLINT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin
@@ -33,6 +33,11 @@ class NoteStatus(str, enum.Enum):
     PUBLISHED = "published"
     REJECTED = "rejected"
     ARCHIVED = "archived"
+
+
+class NoteType(str, enum.Enum):
+    STUDY_NOTE = "study_note"
+    PAST_QUESTION = "past_question"
 
 
 class Note(Base, TimestampMixin):
@@ -51,6 +56,7 @@ class Note(Base, TimestampMixin):
         Index("idx_notes_course", "course_id"),
         Index("idx_notes_institution", "institution_id"),
         Index("idx_notes_status_created", "status", "created_at"),
+        Index("idx_notes_type_year", "note_type", "exam_year"),
     )
 
     id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True, autoincrement=True)
@@ -82,6 +88,19 @@ class Note(Base, TimestampMixin):
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     semester: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    institution_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    note_type: Mapped[NoteType] = mapped_column(
+        Enum(
+            NoteType,
+            name="note_type_enum",
+            values_callable=lambda obj: [e.value for e in obj],
+        ),
+        default=NoteType.STUDY_NOTE,
+        server_default=text("'study_note'"),
+        nullable=False,
+    )
+    exam_year: Mapped[int | None] = mapped_column(SMALLINT(unsigned=True), nullable=True)
+    subject_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     # Document information
     pages: Mapped[int] = mapped_column(INTEGER(unsigned=True), nullable=False)
@@ -177,6 +196,9 @@ class NoteFile(Base):
     file_key: Mapped[str] = mapped_column(String(500), unique=True, nullable=False)
     file_type: Mapped[str] = mapped_column(String(50), nullable=False)
     file_size: Mapped[int] = mapped_column(BIGINT(unsigned=True), nullable=False)
+    exam_year: Mapped[int | None] = mapped_column(SMALLINT(unsigned=True), nullable=True)
+    semester: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subject_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
     is_primary: Mapped[bool] = mapped_column(
         Boolean,
         default=False,
