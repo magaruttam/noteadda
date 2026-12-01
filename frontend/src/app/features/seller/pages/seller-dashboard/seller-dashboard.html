@@ -171,7 +171,7 @@
 
     <div class="flex flex-1 flex-col gap-6 p-4 sm:p-6">
       @if (toastMessage) {
-        <div hlmAlert class="flex items-center justify-between gap-4 border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200" role="status">
+        <div hlmAlert class="flex items-center justify-between gap-4 border-sky-200 bg-sky-50 px-4 py-3 text-slate-900 dark:border-white/15 dark:bg-[#141418] dark:text-zinc-100" role="status">
           <span hlmAlertDescription class="text-sm font-medium text-inherit">{{ toastMessage }}</span>
           <button hlmBtn variant="ghost" size="icon-xs" type="button" class="cursor-pointer text-lg leading-none" (click)="toastMessage = ''" aria-label="Dismiss">×</button>
         </div>
@@ -189,10 +189,10 @@
             <strong class="mt-1 block text-2xl font-bold text-foreground">{{ totalSales }}</strong>
             <span class="mt-1 block text-xs text-muted-foreground">Across all listings</span>
           </article>
-          <article hlmCard class="gap-1 rounded-xl border-indigo-200 bg-indigo-50/70 p-5 dark:border-indigo-900 dark:bg-indigo-950/40">
-            <span class="block text-xs font-medium text-indigo-700 dark:text-indigo-300">Total Revenue</span>
-            <strong class="mt-1 block text-2xl font-bold text-indigo-950 dark:text-indigo-100">Rs. {{ totalRevenue.toLocaleString() }}</strong>
-            <span class="mt-1 block text-xs text-indigo-600 dark:text-indigo-400">{{ paidListingsCount }} paid · {{ freeListingsCount }} free</span>
+          <article hlmCard class="gap-1 rounded-xl border-[#eb6734]/25 bg-gradient-to-br from-[#fdf6f0] via-white to-[#fdf2ec] p-5 dark:border-white/15 dark:from-sky-400/20 dark:via-[#141418] dark:to-rose-400/20">
+            <span class="block text-xs font-medium text-[#eb6734] dark:text-sky-300/90">Total Revenue</span>
+            <strong class="mt-1 block text-2xl font-bold text-[#1e1b18] dark:text-white">Rs. {{ totalRevenue.toLocaleString() }}</strong>
+            <span class="mt-1 block text-xs text-[#78716c] dark:text-zinc-400">{{ paidListingsCount }} paid · {{ freeListingsCount }} free</span>
           </article>
           <article hlmCard class="gap-1 rounded-xl p-5">
             <span class="block text-xs font-medium text-muted-foreground">Avg. Rating</span>

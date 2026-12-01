@@ -1,6 +1,6 @@
-<div class="flex h-full flex-col bg-white dark:bg-slate-900">
+<div class="flex h-full flex-col bg-white dark:bg-gradient-to-b dark:from-[#16161e] dark:to-[#111117]">
   <!-- Sidebar Header + Search -->
-  <div class="border-b border-slate-200/80 px-4 pb-3 pt-3.5 dark:border-slate-800">
+  <div class="border-b border-slate-200/80 px-4 pb-3 pt-3.5 dark:border-white/[0.08]">
     <div class="mb-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <h1 class="m-0 text-base font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -8,7 +8,7 @@
         </h1>
         @if (totalUnreadCount() > 0) {
           <span
-            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[11px] font-semibold text-white"
+            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#eb6734] px-1.5 text-[11px] font-semibold text-white dark:bg-white dark:text-zinc-950"
           >
             {{ totalUnreadCount() }}
           </span>
@@ -16,7 +16,7 @@
       </div>
 
       <div
-        class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
+        class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-[#18181d]"
         role="tablist"
         aria-label="Filter messages"
       >
@@ -28,8 +28,8 @@
           class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition"
           [class]="
             activeFilter() === 'all'
-              ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
-              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'bg-white text-slate-900 shadow-2xs dark:bg-white dark:text-zinc-950'
+              : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
           "
         >
           All
@@ -42,8 +42,8 @@
           class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition"
           [class]="
             activeFilter() === 'unread'
-              ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
-              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'bg-white text-slate-900 shadow-2xs dark:bg-white dark:text-zinc-950'
+              : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
           "
         >
           Unread
@@ -52,7 +52,7 @@
     </div>
 
     <label
-      class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-[#2563EB] focus-within:bg-white dark:border-slate-700/80 dark:bg-slate-800/70 dark:focus-within:border-blue-500 dark:focus-within:bg-slate-900"
+      class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-slate-400 focus-within:bg-white dark:border-white/10 dark:bg-[#09090b] dark:focus-within:border-white/25 dark:focus-within:bg-[#141418]"
     >
       <svg
         class="h-3.5 w-3.5 shrink-0 text-slate-400"
@@ -104,8 +104,8 @@
           class="flex w-full cursor-pointer items-center gap-3.5 border-l-[3px] px-4 py-3 text-left transition"
           [class]="
             isSelected
-              ? 'border-l-[#2563EB] bg-blue-50/70 dark:border-l-blue-500 dark:bg-blue-950/35'
-              : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-800/45'
+              ? 'border-l-[#eb6734] bg-[#fdf2ec] dark:border-l-[#eb6734] dark:bg-[#22222c]'
+              : 'border-l-transparent hover:bg-[#fdf6f0]/60 dark:hover:bg-white/[0.04]'
           "
         >
           <div class="relative shrink-0">
@@ -141,8 +141,8 @@
                 class="shrink-0 text-[11px]"
                 [class]="
                   conv.unreadCount > 0
-                    ? 'font-medium text-[#2563EB] dark:text-blue-400'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'font-medium text-[#eb6734]'
+                    : 'text-slate-400 dark:text-zinc-500'
                 "
               >
                 {{ conv.lastMessageTime }}
@@ -153,7 +153,7 @@
               <div class="flex min-w-0 items-center gap-1">
                 @if (conv.lastMessageSender === 'me') {
                   <svg
-                    class="h-3.5 w-3.5 shrink-0 text-blue-500"
+                    class="h-3.5 w-3.5 shrink-0 text-[#eb6734]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -179,7 +179,7 @@
               </div>
               @if (conv.unreadCount > 0) {
                 <span
-                  class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-1.5 text-[10px] font-semibold text-white"
+                  class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#eb6734] px-1.5 text-[10px] font-semibold text-white"
                 >
                   {{ conv.unreadCount }}
                 </span>

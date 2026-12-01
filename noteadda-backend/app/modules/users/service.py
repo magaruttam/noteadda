@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate
+from app.modules.users.schemas import UserCreate, UserUpdate
 from app.storage.service import storage_service
 
 logger = logging.getLogger(__name__)
@@ -77,6 +77,37 @@ class UserService:
         await db.flush()
         await db.refresh(user)
         return user
+
+    async def update_profile(
+        self,
+        db: AsyncSession,
+        current_user: User,
+        user_in: UserUpdate,
+    ) -> User:
+        """Update the authenticated user's profile fields (full_name, username, email, dob)."""
+        updates = user_in.model_dump(exclude_unset=True)
+        if "email" in updates and updates["email"] and updates["email"] != current_user.email:
+            existing = await self.get_by_email(db, updates["email"])
+            if existing and existing.id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="An account with this email already exists.",
+                )
+        if "username" in updates and updates["username"] and updates["username"] != current_user.username:
+            existing = await self.get_by_username(db, updates["username"])
+            if existing and existing.id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="This username is already taken.",
+                )
+
+        for field in ("full_name", "username", "email", "dob"):
+            if field in updates:
+                setattr(current_user, field, updates[field])
+
+        await db.flush()
+        await db.refresh(current_user)
+        return current_user
 
     async def update_profile_image(
         self,

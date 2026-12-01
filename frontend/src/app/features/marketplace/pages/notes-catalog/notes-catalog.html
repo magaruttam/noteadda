@@ -1,9 +1,9 @@
 <app-site-header [searchQuery]="searchQuery" (searchChange)="onSearchChange($event)" />
 
-<main class="min-h-[calc(100vh-140px)] bg-slate-50 py-8 pb-16 dark:bg-slate-950">
+<main class="min-h-[calc(100vh-140px)] bg-white py-8 pb-16 dark:bg-[#09090b]">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <div class="mb-6">
-      <a class="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400" routerLink="/">
+      <a class="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#57534e] transition hover:text-[#eb6734] dark:text-zinc-400 dark:hover:text-white" routerLink="/">
         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="m12.5 5-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -12,8 +12,8 @@
 
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="m-0 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">All Study Notes &amp; Books</h1>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Filter by institute, course, or keyword to find the exact material for your exam.</p>
+          <h1 class="m-0 text-2xl font-bold text-[#1e1b18] dark:text-white sm:text-3xl">All Study Notes &amp; Books</h1>
+          <p class="mt-1 text-sm text-[#78716c] dark:text-zinc-400">Filter by institute, course, or keyword to find the exact material for your exam.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button
@@ -49,7 +49,7 @@
 
     <!-- Top Filter Bar -->
     <section hlmCard class="mb-5 grid gap-2.5 rounded-2xl p-2.5 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr_1fr_auto]" aria-label="Filter study notes">
-      <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 focus-within:border-indigo-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus-within:bg-slate-950 sm:col-span-2 lg:col-span-1">
+      <label class="flex items-center gap-2 rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/70 px-3.5 py-2.5 focus-within:border-[#eb6734] focus-within:bg-white dark:border-white/10 dark:bg-[#09090b] dark:focus-within:border-white/25 dark:focus-within:bg-[#121216] sm:col-span-2 lg:col-span-1">
         <svg class="h-4 w-4 shrink-0 stroke-slate-400" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.8" />
           <path d="m16 16 4.5 4.5" />
@@ -72,26 +72,26 @@
       <div class="filter-dropdown relative" [class.open]="openDropdown === 'institute'">
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#ede4dc] bg-white px-3.5 py-2.5 text-sm text-[#57534e] transition hover:border-[#eb6734]/40 dark:border-white/10 dark:bg-[#18181d] dark:text-zinc-200 dark:hover:border-white/20"
           (click)="toggleDropdown('institute')"
           aria-haspopup="listbox"
           [attr.aria-expanded]="openDropdown === 'institute'"
         >
-          <span class="truncate font-medium text-slate-800 dark:text-slate-100">
+          <span class="truncate font-medium text-[#1e1b18] dark:text-zinc-100">
             {{ selectedInstitute === 'all' ? 'All institutes' : selectedInstitute }}
           </span>
-          <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <svg class="h-4 w-4 shrink-0 text-[#78716c] dark:text-zinc-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
 
         @if (openDropdown === 'institute') {
-          <div class="absolute left-0 z-20 mt-2 max-h-60 w-full min-w-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Filter by institute">
+          <div class="absolute left-0 z-20 mt-2 max-h-60 w-full min-w-52 overflow-y-auto rounded-xl border border-[#ede4dc] bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#121216]" role="listbox" aria-label="Filter by institute">
             <button
               type="button"
               role="option"
               class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition"
-              [class]="selectedInstitute === 'all' ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'"
+              [class]="selectedInstitute === 'all' ? 'bg-[#fdf2ec] font-semibold text-[#eb6734] dark:bg-white/10 dark:text-white' : 'text-[#57534e] hover:bg-[#fdf6f0] dark:text-zinc-300 dark:hover:bg-[#18181d]'"
               (click)="selectInstitute('all')"
             >
               All institutes
@@ -101,7 +101,7 @@
                 type="button"
                 role="option"
                 class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition"
-                [class]="selectedInstitute === institute ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'"
+                [class]="selectedInstitute === institute ? 'bg-[#fdf2ec] font-semibold text-[#eb6734] dark:bg-white/10 dark:text-white' : 'text-[#57534e] hover:bg-[#fdf6f0] dark:text-zinc-300 dark:hover:bg-[#18181d]'"
                 (click)="selectInstitute(institute)"
               >
                 {{ institute }}
@@ -115,26 +115,26 @@
       <div class="filter-dropdown relative" [class.open]="openDropdown === 'course'">
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#ede4dc] bg-white px-3.5 py-2.5 text-sm text-[#57534e] transition hover:border-[#eb6734]/40 dark:border-white/10 dark:bg-[#18181d] dark:text-zinc-200 dark:hover:border-white/20"
           (click)="toggleDropdown('course')"
           aria-haspopup="listbox"
           [attr.aria-expanded]="openDropdown === 'course'"
         >
-          <span class="truncate font-medium text-slate-800 dark:text-slate-100">
+          <span class="truncate font-medium text-[#1e1b18] dark:text-zinc-100">
             {{ selectedCourse === 'all' ? 'All courses' : selectedCourse }}
           </span>
-          <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <svg class="h-4 w-4 shrink-0 text-[#78716c] dark:text-zinc-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
 
         @if (openDropdown === 'course') {
-          <div class="absolute left-0 z-20 mt-2 max-h-60 w-full min-w-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Filter by course">
+          <div class="absolute left-0 z-20 mt-2 max-h-60 w-full min-w-48 overflow-y-auto rounded-xl border border-[#ede4dc] bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#121216]" role="listbox" aria-label="Filter by course">
             <button
               type="button"
               role="option"
               class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition"
-              [class]="selectedCourse === 'all' ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'"
+              [class]="selectedCourse === 'all' ? 'bg-[#fdf2ec] font-semibold text-[#eb6734] dark:bg-white/10 dark:text-white' : 'text-[#57534e] hover:bg-[#fdf6f0] dark:text-zinc-300 dark:hover:bg-[#18181d]'"
               (click)="selectCourse('all')"
             >
               All courses
@@ -144,7 +144,7 @@
                 type="button"
                 role="option"
                 class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition"
-                [class]="selectedCourse === course ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'"
+                [class]="selectedCourse === course ? 'bg-[#fdf2ec] font-semibold text-[#eb6734] dark:bg-white/10 dark:text-white' : 'text-[#57534e] hover:bg-[#fdf6f0] dark:text-zinc-300 dark:hover:bg-[#18181d]'"
                 (click)="selectCourse(course)"
               >
                 {{ course }}
@@ -158,25 +158,25 @@
       <div class="filter-dropdown relative" [class.open]="openDropdown === 'sort'">
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#ede4dc] bg-white px-3.5 py-2.5 text-sm text-[#57534e] transition hover:border-[#eb6734]/40 dark:border-white/10 dark:bg-[#18181d] dark:text-zinc-200 dark:hover:border-white/20"
           (click)="toggleDropdown('sort')"
           aria-haspopup="listbox"
           [attr.aria-expanded]="openDropdown === 'sort'"
         >
-          <span class="truncate font-medium text-slate-800 dark:text-slate-100">{{ activeSortLabel }}</span>
-          <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <span class="truncate font-medium text-[#1e1b18] dark:text-zinc-100">{{ activeSortLabel }}</span>
+          <svg class="h-4 w-4 shrink-0 text-[#78716c] dark:text-zinc-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
 
         @if (openDropdown === 'sort') {
-          <div class="absolute right-0 z-20 mt-2 w-full min-w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Sort options">
+          <div class="absolute right-0 z-20 mt-2 w-full min-w-48 rounded-xl border border-[#ede4dc] bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#121216]" role="listbox" aria-label="Sort options">
             @for (option of sortOptions; track option.value) {
               <button
                 type="button"
                 role="option"
                 class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition"
-                [class]="sortBy === option.value ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'"
+                [class]="sortBy === option.value ? 'bg-[#fdf2ec] font-semibold text-[#eb6734] dark:bg-white/10 dark:text-white' : 'text-[#57534e] hover:bg-[#fdf6f0] dark:text-zinc-300 dark:hover:bg-[#18181d]'"
                 (click)="selectSort(option.value)"
               >
                 {{ option.label }}
@@ -207,7 +207,7 @@
     <div class="relative mb-7 flex items-center gap-2">
       <button
         type="button"
-        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500"
+        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#ede4dc] bg-white text-[#57534e] shadow-xs transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25"
         (click)="scrollCategories(categoryStrip, 'left')"
         aria-label="Scroll categories left"
       >
@@ -227,12 +227,12 @@
             type="button"
             role="tab"
             class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition"
-            [class]="activeCategory === category.id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'"
+            [class]="activeCategory === category.id ? 'border-[#eb6734] bg-[#eb6734] text-white dark:border-white dark:bg-white dark:text-zinc-950' : 'border-[#ede4dc] bg-white text-[#57534e] hover:border-[#eb6734]/50 hover:text-[#1e1b18] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25'"
             [attr.aria-selected]="activeCategory === category.id"
             (click)="onCategorySelect(category.id)"
           >
             <span>{{ category.label }}</span>
-            <span class="rounded-full px-1.5 py-0.5 text-xs" [class]="activeCategory === category.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'">
+            <span class="rounded-full px-1.5 py-0.5 text-xs" [class]="activeCategory === category.id ? 'bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950' : 'bg-[#fdf6f0] text-[#78716c] dark:bg-white/10 dark:text-zinc-400'">
               {{ category.count }}
             </span>
           </button>
@@ -241,7 +241,7 @@
 
       <button
         type="button"
-        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500"
+        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#ede4dc] bg-white text-[#57534e] shadow-xs transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25"
         (click)="scrollCategories(categoryStrip, 'right')"
         aria-label="Scroll categories right"
       >

@@ -1,9 +1,20 @@
 <app-site-header />
 
-<main class="min-h-[calc(100vh-140px)] bg-slate-50 pb-16 pt-7 dark:bg-slate-950">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+<main class="relative -mt-16 min-h-[calc(100vh-80px)] overflow-hidden bg-white pb-16 pt-22 dark:bg-[#09090b]">
+  <!-- Subtle ambient gradient bubbles matching home hero -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden dark:hidden" aria-hidden="true">
+    <div class="animate-bubble-1 absolute -left-16 -top-10 h-60 w-60 rounded-full bg-gradient-to-br from-[#eb6734]/25 via-[#fb923c]/15 to-transparent blur-2xl"></div>
+    <div class="animate-bubble-3 absolute -right-12 top-0 h-64 w-64 rounded-full bg-gradient-to-bl from-[#f4b844]/25 via-[#fb7185]/15 to-transparent blur-2xl"></div>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 top-0 hidden h-80 overflow-hidden dark:block" aria-hidden="true">
+    <div class="animate-bubble-1 absolute -left-16 -top-12 h-64 w-64 rounded-full bg-gradient-to-br from-sky-400/20 via-cyan-400/10 to-transparent blur-2xl"></div>
+    <div class="animate-bubble-2 absolute left-[38%] -top-12 h-56 w-80 rounded-full bg-gradient-to-r from-indigo-400/15 via-purple-400/15 to-pink-400/15 blur-3xl"></div>
+    <div class="animate-bubble-3 absolute -right-16 top-0 h-64 w-64 rounded-full bg-gradient-to-bl from-rose-400/20 via-fuchsia-400/10 to-transparent blur-2xl"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
     <div class="mb-5">
-      <a class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400" routerLink="/notes">
+      <a class="inline-flex items-center gap-1.5 rounded-full border border-[#ede4dc] bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#57534e] shadow-2xs backdrop-blur-xs transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/10 dark:bg-[#121216]/80 dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white" routerLink="/notes">
         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M15.5 10h-11m4.5-4.5L4.5 10l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -30,12 +41,12 @@
         <!-- Left Column -->
         <div class="flex flex-col gap-5">
           <!-- Card 1: Hero -->
-          <div hlmCard class="grid gap-7 rounded-2xl p-6 md:grid-cols-[240px_minmax(0,1fr)]">
+          <div hlmCard class="grid gap-7 rounded-2xl border-[#ede4dc] bg-white/95 p-6 shadow-xs backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#121216]/95 md:grid-cols-[240px_minmax(0,1fr)]">
             <div class="flex flex-col items-center gap-3">
               @if (activeImageUrl) {
                 <button
                   type="button"
-                  class="group relative aspect-[3/4] w-full max-w-[260px] cursor-zoom-in overflow-hidden rounded-xl border border-indigo-500/40 bg-slate-900/60 p-0 shadow-[0_0_28px_-4px_rgba(99,102,241,0.35)] ring-1 ring-indigo-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 md:max-w-none"
+                  class="group relative aspect-[3/4] w-full max-w-[260px] cursor-zoom-in overflow-hidden rounded-xl border border-[#eb6734]/30 bg-[#fdf6f0] p-0 shadow-[0_12px_32px_-8px_rgba(235,103,52,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb6734] dark:border-white/15 dark:bg-[#121216] dark:shadow-[0_0_28px_-4px_rgba(235,103,52,0.2)] md:max-w-none"
                   (click)="openLightbox()"
                   aria-label="View full image"
                 >
@@ -54,7 +65,7 @@
                   </span>
                 </button>
               } @else {
-                <div class="relative flex w-full items-center justify-center rounded-xl bg-slate-100/90 px-4 py-8 dark:bg-slate-800/70">
+                <div class="relative flex w-full items-center justify-center rounded-xl bg-[#fdf6f0] px-4 py-8 dark:bg-gradient-to-br dark:from-sky-400/10 dark:via-[#18181f] dark:to-rose-400/10">
                   @if (discountPercent > 0) {
                     <span hlmBadge class="absolute right-3 top-3 z-10 bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
                       Save {{ discountPercent }}%
@@ -80,7 +91,7 @@
                     <button
                       type="button"
                       class="h-12 w-10 cursor-pointer overflow-hidden rounded-lg border-2 transition"
-                      [class]="idx === activeImageIndex ? 'border-indigo-600 ring-2 ring-indigo-500/30' : 'border-slate-200 opacity-75 hover:opacity-100 dark:border-slate-700'"
+                      [class]="idx === activeImageIndex ? 'border-[#eb6734] ring-2 ring-[#eb6734]/25 dark:border-white dark:ring-white/25' : 'border-[#ede4dc] opacity-75 hover:opacity-100 dark:border-white/10'"
                       (click)="activeImageIndex = idx"
                       [attr.aria-label]="'View preview image ' + (idx + 1)"
                     >
@@ -93,7 +104,7 @@
 
             <div class="flex flex-col justify-center">
               <div class="mb-3 flex flex-wrap gap-2">
-                <span hlmBadge variant="secondary" class="bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{{ categoryName }}</span>
+                <span hlmBadge variant="secondary" class="bg-[#fdf2ec] px-3 py-1 text-xs font-semibold text-[#eb6734] dark:bg-white/10 dark:text-[#eb6734]">{{ categoryName }}</span>
                 @if (note.semester) {
                   <span hlmBadge variant="secondary" class="px-3 py-1 text-xs font-semibold">{{ note.semester }}</span>
                 }
@@ -105,18 +116,18 @@
               <div class="mb-5 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <a
                   [routerLink]="['/users', note.seller_id]"
-                  class="group inline-flex items-center gap-2.5 transition hover:text-primary"
+                  class="group inline-flex items-center gap-2.5 transition hover:text-[#eb6734]"
                 >
-                  <hlm-avatar class="size-7 border border-slate-200 dark:border-slate-700">
+                  <hlm-avatar class="size-7 border border-[#ede4dc] dark:border-white/10">
                     @if (note.seller?.profile_image_url) {
                       <img hlmAvatarImage [src]="note.seller?.profile_image_url" [alt]="sellerDisplayName" class="object-cover" />
                     }
-                    <span hlmAvatarFallback class="bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span hlmAvatarFallback class="bg-[#fdf2ec] text-xs font-bold text-[#eb6734] dark:bg-white/10 dark:text-[#eb6734]">
                       {{ sellerDisplayName.charAt(0).toUpperCase() }}
                     </span>
                   </hlm-avatar>
                   <span>
-                    Uploaded by <strong class="font-semibold text-primary group-hover:underline">{{ '@' + sellerDisplayName }}</strong>
+                    Uploaded by <strong class="font-semibold text-[#eb6734] group-hover:underline">{{ '@' + sellerDisplayName }}</strong>
                   </span>
                 </a>
 
@@ -124,7 +135,7 @@
                   <a
                     [routerLink]="['/chat']"
                     [queryParams]="{ userId: note.seller_id }"
-                    class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100 dark:border-indigo-800/80 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/70"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[#eb6734]/30 bg-[#fdf2ec] px-3 py-1 text-xs font-semibold text-[#eb6734] transition hover:bg-[#eb6734] hover:text-white dark:border-white/15 dark:bg-[#18181d] dark:text-zinc-200 dark:hover:bg-white dark:hover:text-zinc-950"
                   >
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -135,24 +146,24 @@
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-                  <span class="block text-[11px] text-slate-500 dark:text-slate-400">Rating</span>
-                  <strong class="mt-0.5 inline-flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white">
+                <div class="rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/70 px-3 py-2.5 dark:border-white/[0.08] dark:bg-[#18181d]">
+                  <span class="block text-[11px] text-[#78716c] dark:text-zinc-400">Rating</span>
+                  <strong class="mt-0.5 inline-flex items-center gap-1 text-sm font-bold text-[#1e1b18] dark:text-white">
                     <span class="text-amber-400" aria-hidden="true">★</span>
                     {{ note.rating }}
                   </strong>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-                  <span class="block text-[11px] text-slate-500 dark:text-slate-400">Reviews</span>
-                  <strong class="mt-0.5 block text-sm font-bold text-slate-900 dark:text-white">{{ formatCompact(note.reviews_count) }}</strong>
+                <div class="rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/70 px-3 py-2.5 dark:border-white/[0.08] dark:bg-[#18181d]">
+                  <span class="block text-[11px] text-[#78716c] dark:text-zinc-400">Reviews</span>
+                  <strong class="mt-0.5 block text-sm font-bold text-[#1e1b18] dark:text-white">{{ formatCompact(note.reviews_count) }}</strong>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-                  <span class="block text-[11px] text-slate-500 dark:text-slate-400">Downloads</span>
-                  <strong class="mt-0.5 block text-sm font-bold text-slate-900 dark:text-white">{{ formatCompact(note.downloads_count) }}</strong>
+                <div class="rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/70 px-3 py-2.5 dark:border-white/[0.08] dark:bg-[#18181d]">
+                  <span class="block text-[11px] text-[#78716c] dark:text-zinc-400">Downloads</span>
+                  <strong class="mt-0.5 block text-sm font-bold text-[#1e1b18] dark:text-white">{{ formatCompact(note.downloads_count) }}</strong>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-                  <span class="block text-[11px] text-slate-500 dark:text-slate-400">Views</span>
-                  <strong class="mt-0.5 block text-sm font-bold text-slate-900 dark:text-white">{{ formatCompact(note.views_count) }}</strong>
+                <div class="rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/70 px-3 py-2.5 dark:border-white/[0.08] dark:bg-[#18181d]">
+                  <span class="block text-[11px] text-[#78716c] dark:text-zinc-400">Views</span>
+                  <strong class="mt-0.5 block text-sm font-bold text-[#1e1b18] dark:text-white">{{ formatCompact(note.views_count) }}</strong>
                 </div>
               </div>
             </div>
@@ -176,35 +187,35 @@
           <!-- Card 3: Specifications & Included Files -->
           <section hlmCard class="space-y-6 rounded-2xl p-6">
             <div>
-              <h2 class="mb-3 text-base font-bold text-slate-900 dark:text-white">Specifications</h2>
+              <h2 class="mb-3 text-base font-bold text-[#1e1b18] dark:text-white">Specifications</h2>
               <dl class="m-0 grid gap-x-8 sm:grid-cols-2">
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Category</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ categoryName }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Category</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ categoryName }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Seller</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ sellerDisplayName }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Seller</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ sellerDisplayName }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">College / University</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ note.institution_name || 'Not specified' }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">College / University</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ note.institution_name || 'Not specified' }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Semester</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ note.semester || 'Not specified' }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Semester</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ note.semester || 'Not specified' }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Total pages</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ note.pages }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Total pages</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ note.pages }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Status</dt>
-                  <dd class="m-0 font-semibold capitalize text-slate-900 dark:text-white">{{ note.status }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Status</dt>
+                  <dd class="m-0 font-semibold capitalize text-[#1e1b18] dark:text-white">{{ note.status }}</dd>
                 </div>
-                <div class="flex items-center justify-between border-b border-slate-100 py-2.5 text-sm dark:border-slate-800">
-                  <dt class="text-slate-500 dark:text-slate-400">Last updated</dt>
-                  <dd class="m-0 font-semibold text-slate-900 dark:text-white">{{ note.updated_at | date: 'mediumDate' }}</dd>
+                <div class="flex items-center justify-between border-b border-[#ede4dc] py-2.5 text-sm dark:border-white/[0.08]">
+                  <dt class="text-[#78716c] dark:text-zinc-400">Last updated</dt>
+                  <dd class="m-0 font-semibold text-[#1e1b18] dark:text-white">{{ note.updated_at | date: 'mediumDate' }}</dd>
                 </div>
               </dl>
             </div>
@@ -242,7 +253,7 @@
               @if (filteredFiles.length > 0) {
                 <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
                   @for (file of filteredFiles; track file.id) {
-                    <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 dark:border-slate-800 dark:bg-slate-800/50">
+                    <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/60 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#18181d]">
                       <div class="flex min-w-0 flex-1 items-center gap-3">
                         <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-xs font-bold text-rose-600 dark:bg-rose-950/70 dark:text-rose-400" aria-hidden="true">
                           PDF
@@ -346,7 +357,7 @@
             </div>
 
             @if (authService.isAuthenticated()) {
-              <form class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50" (ngSubmit)="onSubmitReview()">
+              <form class="space-y-3 rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/60 p-4 dark:border-white/[0.08] dark:bg-[#18181d]" (ngSubmit)="onSubmitReview()">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Rate this note</span>
                   <div class="flex items-center gap-1" role="radiogroup" aria-label="Select star rating">
@@ -396,19 +407,19 @@
                 </div>
               </form>
             } @else {
-              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ede4dc] bg-[#fdf6f0]/60 px-4 py-3 text-xs text-[#57534e] dark:border-white/[0.08] dark:bg-[#18181d] dark:text-zinc-300">
                 <span>Want to rate this note? Sign in to leave a review.</span>
-                <a class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400" routerLink="/login">Sign in →</a>
+                <a class="font-semibold text-[#eb6734] hover:underline" routerLink="/login">Sign in →</a>
               </div>
             }
 
             @if (reviews.length > 0) {
-              <ul class="m-0 flex list-none flex-col divide-y divide-slate-100 p-0 dark:divide-slate-800">
+              <ul class="m-0 flex list-none flex-col divide-y divide-[#ede4dc] p-0 dark:divide-white/[0.08]">
                 @for (rev of reviews; track rev.id) {
                   <li class="py-3.5 first:pt-0 last:pb-0">
                     <div class="mb-1 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
-                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#fdf2ec] text-[11px] font-bold text-[#eb6734] dark:bg-white/10 dark:text-[#eb6734]">
                           {{ (rev.user?.username || 'U').charAt(0).toUpperCase() }}
                         </span>
                         <strong class="text-xs font-semibold text-slate-900 dark:text-white">
@@ -436,7 +447,7 @@
 
         <!-- Right Column: Sticky Purchase Card -->
         <aside class="lg:sticky lg:top-22">
-          <div hlmCard class="rounded-2xl p-6 shadow-sm">
+          <div hlmCard class="rounded-2xl border-[#eb6734]/25 bg-gradient-to-br from-[#fdf6f0] via-white to-[#fdf2ec] p-6 shadow-sm dark:border-white/15 dark:from-sky-400/15 dark:via-[#141418] dark:to-rose-400/15">
             <span class="mb-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               <span aria-hidden="true">⚡</span> Instant Digital Access
             </span>
@@ -455,7 +466,7 @@
               }
             </div>
 
-            <ul class="m-0 mb-6 flex list-none flex-col gap-2.5 p-0 text-xs text-slate-600 dark:text-slate-300">
+            <ul class="m-0 mb-6 flex list-none flex-col gap-2.5 p-0 text-xs text-[#57534e] dark:text-zinc-300">
               <li class="flex items-center gap-2.5">
                 <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" aria-hidden="true">✓</span>
                 <span>Download PDF instantly after payment</span>
@@ -506,7 +517,7 @@
             </p>
 
             @if (purchaseMessage) {
-              <div hlmAlert class="mt-3.5 border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-200" role="status">
+              <div hlmAlert class="mt-3.5 border-[#eb6734]/30 bg-[#fdf2ec] text-[#1e1b18] dark:border-white/15 dark:bg-[#18181d] dark:text-zinc-100" role="status">
                 <p hlmAlertDescription class="text-xs text-inherit">{{ purchaseMessage }}</p>
               </div>
             }

@@ -49,8 +49,8 @@ export class ChatMessageListComponent {
     const isMe = msg.sender === 'me';
 
     const color = isMe
-      ? 'bg-[#2563EB] text-white'
-      : 'bg-[#F0F2F5] text-slate-900 dark:bg-slate-800 dark:text-slate-100';
+      ? 'bg-[#eb6734] text-white'
+      : 'bg-[#fdf6f0] text-[#1e1b18] dark:bg-[#1b1b22] dark:text-zinc-100';
 
     if (isStart && isEnd) {
       return isMe

@@ -1,17 +1,18 @@
-<footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-  <div class="px-5 pt-3">
-    <textarea
-      rows="2"
-      class="w-full resize-none border-0 bg-transparent text-[13.5px] text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
-      [ngModel]="draft()"
-      (ngModelChange)="draft.set($event)"
-      (keydown)="onKeydown($event)"
-      placeholder="Write your reply here..."
-      aria-label="Write your reply"
-    ></textarea>
-  </div>
+<footer class="border-t border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-xs dark:border-white/[0.08] dark:bg-[#121216]/95">
+  <div class="rounded-2xl border border-slate-200/90 bg-slate-50/80 transition focus-within:border-slate-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-500/10 dark:border-white/10 dark:bg-[#09090b] dark:focus-within:border-white/25 dark:focus-within:bg-[#09090b]">
+    <div class="px-4 pt-2.5">
+      <textarea
+        rows="1"
+        class="w-full resize-none border-0 bg-transparent text-[13.5px] leading-relaxed text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        (keydown)="onKeydown($event)"
+        placeholder="Write your reply here..."
+        aria-label="Write your reply"
+      ></textarea>
+    </div>
 
-  <div class="flex items-center justify-between px-4 pb-3 pt-1">
+    <div class="flex items-center justify-between px-3 pb-2 pt-1">
     <!-- Toolbar Icons -->
     <div class="flex items-center gap-1 text-slate-400 dark:text-slate-500">
       <button
@@ -90,7 +91,7 @@
     <button
       type="button"
       (click)="submit()"
-      class="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg bg-[#2563EB] text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+      class="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg bg-[#eb6734] text-white transition hover:bg-[#d45120] disabled:cursor-not-allowed disabled:opacity-50"
       [disabled]="!draft().trim()"
       aria-label="Send message"
       title="Send message"
@@ -100,5 +101,6 @@
         <path d="M22 2 11 13" />
       </svg>
     </button>
+  </div>
   </div>
 </footer>

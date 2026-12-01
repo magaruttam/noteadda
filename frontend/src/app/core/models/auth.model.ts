@@ -29,6 +29,7 @@ export interface UserMeResponse {
   email: string;
   username: string;
   full_name: string | null;
+  dob?: string | null;
   is_active?: boolean;
   created_at?: string;
   profile_image_key?: string | null;
@@ -45,6 +46,7 @@ export interface UserProfile {
   fullName: string;
   username: string;
   email: string;
+  dob?: string;
   university: string;
   course: string;
   role: 'buyer' | 'seller' | 'both';

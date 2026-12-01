@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_current_user
 from app.database.session import get_db
 from app.modules.users.models import User
-from app.modules.users.schemas import PublicUserResponse, UserResponse
+from app.modules.users.schemas import PublicUserResponse, UserResponse, UserUpdate
 from app.modules.users.service import user_service
 
 router = APIRouter()
@@ -16,6 +16,16 @@ async def get_my_profile(
 ):
     """Get the current authenticated user's profile."""
     return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_my_profile(
+    user_in: UserUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update the current authenticated user's profile (including DOB)."""
+    return await user_service.update_profile(db, current_user=current_user, user_in=user_in)
 
 
 @router.put("/me/profile-image", response_model=UserResponse)

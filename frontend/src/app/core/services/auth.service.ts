@@ -70,6 +70,17 @@ export class AuthService {
     );
   }
 
+  updateMe(payload: {
+    full_name?: string | null;
+    username?: string;
+    email?: string;
+    dob?: string | null;
+  }): Observable<UserMeResponse> {
+    return this.http.patch<UserMeResponse>(`${API_CONFIG.baseUrl}/users/me`, payload).pipe(
+      tap((user) => this.applyUserMe(user)),
+    );
+  }
+
   uploadProfileImage(file: File): Observable<UserMeResponse> {
     const formData = new FormData();
     formData.append('file', file);
@@ -97,6 +108,7 @@ export class AuthService {
       fullName: user.full_name?.trim() || user.username,
       username: user.username,
       email: user.email,
+      dob: user.dob ?? current.dob ?? '',
       avatarUrl: resolvedAvatarUrl,
       university: user.university ?? current.university,
       course: user.course ?? current.course,

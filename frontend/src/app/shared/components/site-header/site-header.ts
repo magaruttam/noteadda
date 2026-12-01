@@ -1,41 +1,47 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, ElementRef, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideHeart,
+  lucideLayoutDashboard,
+  lucideLogOut,
+  lucideMessageCircleMore,
+  lucideUser,
+} from '@ng-icons/lucide';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { AuthService } from '../../../core/services/auth.service';
-import { ExamPaperAccessService } from '../../../core/services/exam-paper-access.service';
-import { ExamsService } from '../../../core/services/exams.service';
 import { FavoritesService } from '../../../core/services/favorites.service';
 import { ThemeService } from '../../../core/services/theme.service';
-import { DatePickerComponent } from '../date-picker/date-picker';
 
 @Component({
   selector: 'app-site-header',
   standalone: true,
   imports: [
     RouterLink,
-    DatePickerComponent,
+    NgIcon,
     HlmButtonImports,
     HlmAvatarImports,
-    HlmCardImports,
-    HlmInput,
-    HlmLabel,
     HlmSeparator,
+    HlmTooltip,
+  ],
+  providers: [
+    provideIcons({
+      lucideMessageCircleMore,
+      lucideUser,
+      lucideHeart,
+      lucideLayoutDashboard,
+      lucideLogOut,
+    }),
   ],
   templateUrl: './site-header.html',
 })
 export class SiteHeaderComponent {
   readonly authService = inject(AuthService);
-  readonly examPaperAccess = inject(ExamPaperAccessService);
   readonly favoritesService = inject(FavoritesService);
   readonly themeService = inject(ThemeService);
-  private readonly examsService = inject(ExamsService);
-  private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   @Input() searchQuery = '';
@@ -43,62 +49,26 @@ export class SiteHeaderComponent {
 
   menuOpen = false;
   profileMenuOpen = false;
+  isScrolled = false;
+  isHeaderHidden = false;
+  private lastScrollY = 0;
+  private profileCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
-  readonly examLoginModalOpen = signal(false);
-  readonly examLoginEmail = signal('');
-  readonly examLoginUsername = signal('');
-  readonly examLoginDob = signal('');
-  readonly examLoginSubmitting = signal(false);
-  readonly examLoginError = signal<string | null>(null);
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    if (typeof window === 'undefined') return;
+    const currentY = Math.max(0, window.scrollY);
+    this.isScrolled = currentY > 20;
 
-  onLogoClick(): void {
-    this.examPaperAccess.registerLogoClick();
-  }
-
-  onExamPaperClick(): void {
-    this.menuOpen = false;
-    if (this.examPaperAccess.hasExamAccess()) {
-      void this.router.navigate(['/law-past-questions']);
-      return;
-    }
-    this.examLoginError.set(null);
-    this.examLoginModalOpen.set(true);
-  }
-
-  closeExamLoginModal(): void {
-    if (this.examLoginSubmitting()) return;
-    this.examLoginModalOpen.set(false);
-  }
-
-  onExamLoginSubmit(event: Event): void {
-    event.preventDefault();
-    this.examLoginError.set(null);
-
-    const email = this.examLoginEmail().trim();
-    const username = this.examLoginUsername().trim();
-    const normalizedDob = this.normalizeDob(this.examLoginDob());
-
-    if (!email || !username || !normalizedDob) {
-      this.examLoginError.set('Please enter email, username, and DOB (YYYY-MM-DD, e.g. 2064-4-5).');
-      return;
+    if (this.menuOpen || this.profileMenuOpen || currentY <= 80) {
+      this.isHeaderHidden = false;
+    } else if (currentY > this.lastScrollY + 6) {
+      this.isHeaderHidden = true;
+    } else if (currentY < this.lastScrollY - 4) {
+      this.isHeaderHidden = false;
     }
 
-    this.examLoginSubmitting.set(true);
-    this.examsService.examAccessLogin({ email, username, dob: normalizedDob }).subscribe({
-      next: (res) => {
-        this.examLoginSubmitting.set(false);
-        this.examPaperAccess.setExamAccessToken(res.access_token);
-        this.examLoginModalOpen.set(false);
-        this.authService.isAuthenticated.set(true);
-        this.authService.fetchCurrentUser().subscribe({ error: () => {} });
-        void this.router.navigate(['/law-past-questions']);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.examLoginSubmitting.set(false);
-        const detail = typeof err.error?.detail === 'string' ? err.error.detail : null;
-        this.examLoginError.set(detail || 'Invalid email, username, or date of birth.');
-      },
-    });
+    this.lastScrollY = currentY;
   }
 
   onSearchInput(event: Event): void {
@@ -106,7 +76,29 @@ export class SiteHeaderComponent {
   }
 
   toggleProfileMenu(): void {
+    this.cancelCloseProfileMenu();
     this.profileMenuOpen = !this.profileMenuOpen;
+  }
+
+  openProfileMenu(): void {
+    this.cancelCloseProfileMenu();
+    this.profileMenuOpen = true;
+  }
+
+  closeProfileMenu(): void {
+    this.cancelCloseProfileMenu();
+    this.profileMenuOpen = false;
+  }
+
+  scheduleCloseProfileMenu(): void {
+    this.closeProfileMenu();
+  }
+
+  private cancelCloseProfileMenu(): void {
+    if (this.profileCloseTimer) {
+      clearTimeout(this.profileCloseTimer);
+      this.profileCloseTimer = null;
+    }
   }
 
   onLogout(): void {
@@ -128,18 +120,5 @@ export class SiteHeaderComponent {
   onEscapeKey(): void {
     this.profileMenuOpen = false;
     this.menuOpen = false;
-    if (!this.examLoginSubmitting()) {
-      this.examLoginModalOpen.set(false);
-    }
-  }
-
-  private normalizeDob(raw: string): string | null {
-    const match = raw.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (!match) return null;
-    const [, year, month, day] = match;
-    const m = Number(month);
-    const d = Number(day);
-    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
   }
 }

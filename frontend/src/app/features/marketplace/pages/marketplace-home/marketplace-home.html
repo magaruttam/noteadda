@@ -1,6 +1,6 @@
 <app-site-header [searchQuery]="searchQuery" (searchChange)="onSearchChange($event)" />
 
-<main class="bg-slate-50 dark:bg-slate-950">
+<main class="bg-white dark:bg-[#09090b]">
   <app-marketplace-hero
     [searchQuery]="searchQuery"
     (searchChange)="onSearchChange($event)"
@@ -11,8 +11,8 @@
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="m-0 text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">Browse Study Materials</h2>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <h2 class="m-0 text-xl font-bold text-[#1e1b18] dark:text-white sm:text-2xl">Browse Study Materials</h2>
+          <p class="mt-1 text-sm text-[#78716c] dark:text-slate-400">
             {{ filteredNotes.length }} resources available @if (searchQuery) { for “{{ searchQuery }}” }
           </p>
         </div>
@@ -102,12 +102,12 @@
               type="button"
               role="tab"
               class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition"
-              [class]="activeCategory === category.id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'"
+              [class]="activeCategory === category.id ? 'border-[#eb6734] bg-[#eb6734] text-white dark:border-white dark:bg-white dark:text-zinc-950' : 'border-[#ede4dc] bg-white text-[#57534e] hover:border-[#eb6734]/50 hover:text-[#1e1b18] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25'"
               [attr.aria-selected]="activeCategory === category.id"
               (click)="onCategorySelect(category.id)"
             >
               <span>{{ category.label }}</span>
-              <span class="rounded-full px-1.5 py-0.5 text-xs" [class]="activeCategory === category.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'">
+              <span class="rounded-full px-1.5 py-0.5 text-xs" [class]="activeCategory === category.id ? 'bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950' : 'bg-[#fdf6f0] text-[#78716c] dark:bg-white/10 dark:text-zinc-400'">
                 {{ category.count }}
               </span>
             </button>

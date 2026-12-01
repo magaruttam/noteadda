@@ -1,6 +1,6 @@
 <app-site-header />
 
-<main class="min-h-[calc(100vh-140px)] bg-slate-50 py-8 pb-16 dark:bg-slate-950">
+<main class="min-h-[calc(100vh-140px)] bg-[#fdf6f0]/40 py-8 pb-16 dark:bg-[#09090b]">
   <div class="mx-auto max-w-3xl px-4 sm:px-6">
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
@@ -8,16 +8,9 @@
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">View and update your personal information, profile photo, and appearance.</p>
       </div>
       <a hlmBtn variant="outline" size="lg" class="rounded-xl px-4 font-semibold" routerLink="/seller">
-        Go to Seller Dashboard
+        Go to Seller Studio
       </a>
     </header>
-
-    @if (savedMessage) {
-      <div hlmAlert class="mb-5 flex items-center justify-between gap-4 border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200" role="status">
-        <span hlmAlertDescription class="text-sm font-medium text-inherit">{{ savedMessage }}</span>
-        <button hlmBtn variant="ghost" size="icon-xs" type="button" class="cursor-pointer text-lg leading-none" (click)="savedMessage = ''" aria-label="Dismiss">×</button>
-      </div>
-    }
 
     <!-- Appearance Card -->
     <section hlmCard class="mb-5 flex-row flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
@@ -58,7 +51,7 @@
           @if (avatarPreview) {
             <img hlmAvatarImage [src]="avatarPreview" alt="Profile avatar" />
           }
-          <span hlmAvatarFallback class="bg-indigo-100 text-2xl font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <span hlmAvatarFallback class="bg-[#fdf2ec] text-2xl font-bold text-[#eb6734] dark:bg-gradient-to-br dark:from-sky-400/20 dark:via-[#18181f] dark:to-rose-400/20 dark:text-sky-200">
             {{ initials }}
           </span>
         </hlm-avatar>
@@ -118,12 +111,13 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <label hlmLabel class="text-xs font-semibold" for="acc-role">Account Mode</label>
-          <select id="acc-role" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="role">
-            <option value="both">Buyer &amp; Seller</option>
-            <option value="buyer">Buyer only</option>
-            <option value="seller">Seller only</option>
-          </select>
+          <label hlmLabel class="text-xs font-semibold" for="acc-dob">Date of Birth (DOB)</label>
+          <app-date-picker
+            inputId="acc-dob"
+            [value]="profileForm.controls.dob.value"
+            (valueChange)="profileForm.controls.dob.setValue($event)"
+            placeholder="YYYY-MM-DD"
+          />
         </div>
       </div>
 
@@ -139,6 +133,17 @@
         </div>
       </div>
 
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label hlmLabel class="text-xs font-semibold" for="acc-role">Account Mode</label>
+          <select id="acc-role" class="h-10 rounded-xl border border-input bg-transparent px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30" formControlName="role">
+            <option value="both">Buyer &amp; Seller</option>
+            <option value="buyer">Buyer only</option>
+            <option value="seller">Seller only</option>
+          </select>
+        </div>
+      </div>
+
       <hlm-separator />
 
       <div class="flex justify-end">
@@ -151,3 +156,25 @@
 </main>
 
 <app-site-footer />
+
+@if (savedMessage) {
+  <div
+    class="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900 shadow-lg backdrop-blur-xs dark:border-emerald-800 dark:bg-emerald-950/95 dark:text-emerald-100"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white" aria-hidden="true">✓</span>
+    <span class="text-sm font-medium">{{ savedMessage }}</span>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-xs"
+      type="button"
+      class="ml-1 cursor-pointer text-base leading-none text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900"
+      (click)="savedMessage = ''"
+      aria-label="Dismiss notification"
+    >
+      ×
+    </button>
+  </div>
+}

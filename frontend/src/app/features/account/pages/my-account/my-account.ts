@@ -11,6 +11,7 @@ import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { UserProfile } from '../../../../core/models/auth.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ThemeService } from '../../../../core/services/theme.service';
+import { DatePickerComponent } from '../../../../shared/components/date-picker/date-picker';
 import { SiteFooterComponent } from '../../../../shared/components/site-footer/site-footer';
 import { SiteHeaderComponent } from '../../../../shared/components/site-header/site-header';
 
@@ -22,6 +23,7 @@ import { SiteHeaderComponent } from '../../../../shared/components/site-header/s
     RouterLink,
     SiteHeaderComponent,
     SiteFooterComponent,
+    DatePickerComponent,
     HlmButtonImports,
     HlmCardImports,
     HlmAlertImports,
@@ -46,6 +48,7 @@ export class MyAccountComponent implements OnInit {
     fullName: [this.authService.userProfile().fullName, [Validators.required, Validators.minLength(2)]],
     username: [this.authService.userProfile().username, [Validators.required, Validators.minLength(2)]],
     email: [this.authService.userProfile().email, [Validators.required, Validators.email]],
+    dob: [this.authService.userProfile().dob ?? ''],
     university: [this.authService.userProfile().university],
     course: [this.authService.userProfile().course],
     role: [this.authService.userProfile().role],
@@ -62,6 +65,7 @@ export class MyAccountComponent implements OnInit {
           fullName: profile.fullName,
           username: profile.username,
           email: profile.email,
+          dob: profile.dob ?? '',
           university: profile.university,
           course: profile.course,
           role: profile.role,
@@ -155,10 +159,13 @@ export class MyAccountComponent implements OnInit {
     }
 
     const raw = this.profileForm.getRawValue();
+    const dobValue = raw.dob.trim() || null;
     const updated: UserProfile = {
+      ...this.authService.userProfile(),
       fullName: raw.fullName.trim(),
       username: raw.username.trim().replace(/^@/, ''),
       email: raw.email.trim(),
+      dob: dobValue ?? '',
       university: raw.university.trim(),
       course: raw.course.trim(),
       role: raw.role,
@@ -167,9 +174,29 @@ export class MyAccountComponent implements OnInit {
     };
 
     this.authService.updateProfile(updated);
-    this.savedMessage = 'Your personal information has been updated.';
-    setTimeout(() => {
-      this.savedMessage = '';
-    }, 3500);
+
+    if (this.authService.isAuthenticated()) {
+      this.authService
+        .updateMe({
+          full_name: updated.fullName || null,
+          username: updated.username,
+          email: updated.email,
+          dob: dobValue,
+        })
+        .subscribe({
+          next: () => {
+            this.showSavedMessage('Your personal information has been updated.');
+          },
+          error: (err) => {
+            this.avatarError = this.authService.extractErrorMessage(
+              err,
+              'Failed to update account details.',
+            );
+          },
+        });
+      return;
+    }
+
+    this.showSavedMessage('Your personal information has been updated.');
   }
 }

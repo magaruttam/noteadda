@@ -1,27 +1,51 @@
-<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+<header
+  class="sticky top-0 z-40 transition-all duration-300 ease-out"
+  [class]="
+    (isHeaderHidden ? '-translate-y-full ' : 'translate-y-0 ') +
+    (isScrolled
+      ? 'border-b border-[#ede4dc] bg-white/90 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#09090b]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
+      : 'border-b-0 bg-transparent')
+  "
+>
+  <!-- Animated gradient bubbles when scrolled (warm in light, cyan/rose in dark) -->
+  @if (isScrolled) {
+    <div class="pointer-events-none absolute inset-0 overflow-hidden dark:hidden" aria-hidden="true">
+      <div class="animate-bubble-1 absolute -left-10 -top-10 h-36 w-56 rounded-full bg-gradient-to-br from-[#eb6734]/35 via-[#fb923c]/20 to-transparent blur-xl"></div>
+      <div class="animate-bubble-2 absolute left-[38%] -top-8 h-32 w-64 rounded-full bg-gradient-to-r from-[#f4b844]/35 via-[#fb7185]/20 to-[#eb6734]/20 blur-xl"></div>
+      <div class="animate-bubble-3 absolute -right-10 -top-10 h-36 w-56 rounded-full bg-gradient-to-bl from-[#fb7185]/35 via-[#f4b844]/20 to-transparent blur-xl"></div>
+    </div>
+    <div class="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block" aria-hidden="true">
+      <div class="animate-bubble-1 absolute -left-12 -top-12 h-44 w-72 rounded-full bg-gradient-to-br from-sky-400/25 via-cyan-400/15 to-transparent blur-2xl"></div>
+      <div class="animate-bubble-2 absolute left-[36%] -top-10 h-40 w-80 rounded-full bg-gradient-to-r from-indigo-400/15 via-purple-400/15 to-pink-400/15 blur-3xl"></div>
+      <div class="animate-bubble-3 absolute -right-12 -top-12 h-44 w-72 rounded-full bg-gradient-to-bl from-rose-400/25 via-fuchsia-400/15 to-transparent blur-2xl"></div>
+    </div>
+  }
+
+  <div
+    class="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 transition-all duration-300 ease-out sm:px-6"
+    [class]="isScrolled ? 'h-14' : 'h-16'"
+  >
     <a
-      class="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 no-underline dark:text-white"
+      class="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#1e1b18] no-underline dark:text-white"
       routerLink="/"
       aria-label="NoteAdda home"
-      (click)="onLogoClick()"
     >
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white" aria-hidden="true">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#eb6734] text-white" aria-hidden="true">
         <svg class="h-4 w-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
           <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10.5h5" />
         </svg>
       </span>
-      <span>Note<span class="text-indigo-600 dark:text-indigo-400">Adda</span></span>
+      <span>Note<span class="text-[#eb6734]">Adda</span></span>
     </a>
 
-    <label class="hidden max-w-md flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 focus-within:border-indigo-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus-within:bg-slate-900 md:flex">
-      <svg class="h-4 w-4 shrink-0 stroke-slate-400" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <label class="hidden max-w-md flex-1 items-center gap-2.5 rounded-xl border border-[#dfd2c6] bg-white/95 px-3.5 py-2 shadow-xs backdrop-blur-sm focus-within:border-[#eb6734] focus-within:bg-white dark:border-white/12 dark:bg-[#121216]/95 dark:focus-within:border-white/25 dark:focus-within:bg-[#16161b] md:flex">
+      <svg class="h-4 w-4 shrink-0 stroke-[#78716c] dark:stroke-zinc-400" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="10.8" cy="10.8" r="6.8" />
         <path d="m16 16 4.5 4.5" />
       </svg>
       <input
-        class="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+        class="w-full border-0 bg-transparent text-sm text-[#1e1b18] outline-none placeholder:text-[#78716c] dark:text-zinc-100 dark:placeholder:text-zinc-400"
         [value]="searchQuery"
         (input)="onSearchInput($event)"
         placeholder="Search notes, subjects, or universities..."
@@ -29,83 +53,37 @@
       />
     </label>
 
-    <div class="flex items-center gap-3">
-      @if (examPaperAccess.isUnlocked()) {
-        <button
-          hlmBtn
-          variant="outline"
-          size="sm"
-          type="button"
-          (click)="onExamPaperClick()"
-          class="hidden h-9 cursor-pointer gap-1.5 border-indigo-200 bg-indigo-50/80 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/70 sm:inline-flex"
-        >
-          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
-          </svg>
-          <span>Exam Paper</span>
-        </button>
-      }
-
-      <a class="hidden text-sm font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 sm:inline-block" routerLink="/seller">Sell notes</a>
+    <div class="flex items-center gap-2.5">
+      <a
+        hlmBtn
+        variant="outline"
+        size="sm"
+        routerLink="/seller"
+        class="hidden h-9 cursor-pointer items-center gap-1.5 rounded-xl border-[#dfd2c6] bg-white/95 px-3.5 text-xs font-semibold text-[#1e1b18] no-underline shadow-xs backdrop-blur-sm transition hover:border-[#eb6734]/50 hover:bg-white hover:text-[#eb6734] dark:border-white/12 dark:bg-[#141418]/95 dark:text-zinc-100 dark:hover:border-white/25 dark:hover:bg-[#1c1c22] sm:inline-flex"
+      >
+        <ng-icon name="lucideLayoutDashboard" class="text-sm shrink-0" />
+        <span>Seller Studio</span>
+      </a>
 
       <a
         hlmBtn
         variant="outline"
         size="icon"
         routerLink="/chat"
-        class="relative h-9 w-9 cursor-pointer text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
-        aria-label="Messages"
-        title="Messages"
+        class="relative h-9 w-9 cursor-pointer rounded-full border-[#dfd2c6] bg-white/95 text-[#1e1b18] shadow-xs backdrop-blur-sm transition hover:border-[#eb6734]/50 hover:bg-[#fdf2ec] hover:text-[#eb6734] dark:border-white/12 dark:bg-[#141418]/95 dark:text-zinc-200 dark:hover:border-white/25 dark:hover:bg-[#1c1c22] dark:hover:text-white"
+        [hlmTooltip]="'Chat'"
+        aria-label="Chat"
       >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
+        <ng-icon name="lucideMessageCircleMore" class="text-base" />
       </a>
-
-      <a
-        hlmBtn
-        variant="outline"
-        size="icon"
-        routerLink="/favorites"
-        class="relative h-9 w-9 cursor-pointer text-slate-600 hover:text-rose-500 dark:text-slate-300 dark:hover:text-rose-400"
-        aria-label="Saved favorites"
-        title="Saved favorites"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-        </svg>
-        @if (favoritesService.count() > 0) {
-          <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-4 text-white">
-            {{ favoritesService.count() }}
-          </span>
-        }
-      </a>
-
-      <button
-        hlmBtn
-        variant="outline"
-        size="icon"
-        type="button"
-        class="h-9 w-9 cursor-pointer text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-amber-300"
-        (click)="themeService.toggleTheme()"
-        [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-        [title]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-      >
-        @if (themeService.theme() === 'dark') {
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-        } @else {
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </svg>
-        }
-      </button>
 
       @if (authService.isAuthenticated()) {
-        <div class="profile-dropdown relative" [class.open]="profileMenuOpen">
+        <div
+          class="profile-dropdown relative"
+          [class.open]="profileMenuOpen"
+          (mouseenter)="openProfileMenu()"
+          (mouseleave)="closeProfileMenu()"
+        >
           <button
             type="button"
             class="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -114,51 +92,86 @@
             [attr.aria-expanded]="profileMenuOpen"
             [attr.aria-label]="'Account menu for ' + authService.userProfile().username"
           >
-            <hlm-avatar class="size-9 border border-border">
+            <hlm-avatar class="size-9 border border-[#dfd2c6] dark:border-white/15">
               @if (authService.userProfile().avatarUrl) {
                 <img hlmAvatarImage [src]="authService.userProfile().avatarUrl" alt="" />
               }
-              <span hlmAvatarFallback class="bg-indigo-50 text-sm font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span hlmAvatarFallback class="bg-[#fdf2ec] text-sm font-bold text-[#eb6734] dark:bg-white/10 dark:text-[#eb6734]">
                 {{ (authService.userProfile().fullName || authService.userProfile().username).charAt(0).toUpperCase() }}
               </span>
             </hlm-avatar>
           </button>
 
-          @if (profileMenuOpen) {
-            <div class="absolute right-0 mt-2 w-60 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg" role="menu">
-              <div class="flex items-center gap-3 px-3 py-2.5">
-                <hlm-avatar class="size-9 shrink-0">
+          <div
+            class="profile-subnav-panel absolute right-0 top-full z-50 origin-top-right pt-2 transition-[opacity,transform,clip-path] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:left-0 xl:right-auto xl:origin-top-left"
+            [class.is-open]="profileMenuOpen"
+            [class.pointer-events-auto]="profileMenuOpen"
+            [class.scale-100]="profileMenuOpen"
+            [class.opacity-100]="profileMenuOpen"
+            [class.pointer-events-none]="!profileMenuOpen"
+            [class.scale-90]="!profileMenuOpen"
+            [class.opacity-0]="!profileMenuOpen"
+            [attr.aria-hidden]="!profileMenuOpen"
+          >
+            <div class="w-64 rounded-2xl border border-[#ede4dc] bg-white/95 p-2 text-popover-foreground shadow-xl backdrop-blur-xl dark:border-white/12 dark:bg-[#121216]/95" role="menu">
+              <div class="flex items-center gap-3 rounded-xl bg-[#fdf6f0] px-3 py-2.5 dark:bg-white/[0.04]">
+                <hlm-avatar class="size-10 shrink-0 ring-2 ring-[#eb6734]/20 dark:ring-white/15">
                   @if (authService.userProfile().avatarUrl) {
                     <img hlmAvatarImage [src]="authService.userProfile().avatarUrl" alt="" />
                   }
-                  <span hlmAvatarFallback class="bg-indigo-100 text-sm font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  <span hlmAvatarFallback class="bg-[#fdf2ec] text-sm font-bold text-[#eb6734] dark:bg-white/10 dark:text-[#eb6734]">
                     {{ (authService.userProfile().fullName || authService.userProfile().username).charAt(0).toUpperCase() }}
                   </span>
                 </hlm-avatar>
                 <div class="min-w-0">
-                  <strong class="block truncate text-sm font-semibold text-foreground">{{ authService.userProfile().fullName }}</strong>
-                  <span class="block truncate text-xs text-muted-foreground">{{ '@' + authService.userProfile().username }}</span>
+                  <strong class="block truncate text-sm font-bold text-[#1e1b18] dark:text-white">{{ authService.userProfile().fullName }}</strong>
+                  <span class="block truncate text-xs font-medium text-[#78716c] dark:text-zinc-400">{{ '@' + authService.userProfile().username }}</span>
                 </div>
               </div>
-              <hlm-separator class="my-1" />
-              <a class="block rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted" routerLink="/account" role="menuitem" (click)="profileMenuOpen = false">
-                My account
-              </a>
-              <a class="block rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted" routerLink="/favorites" role="menuitem" (click)="profileMenuOpen = false">
-                Saved favorites
-              </a>
-              <a class="block rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted" routerLink="/seller" role="menuitem" (click)="profileMenuOpen = false">
-                Seller dashboard
-              </a>
-              <a class="block rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted" routerLink="/notes" role="menuitem" (click)="profileMenuOpen = false">
-                Browse all notes
-              </a>
-              <hlm-separator class="my-1" />
-              <button type="button" class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-destructive transition hover:bg-destructive/10" role="menuitem" (click)="onLogout()">
-                Log out
+
+              <div class="my-1.5 flex flex-col gap-0.5">
+                <a
+                  class="group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#1e1b18] no-underline transition hover:bg-[#fdf2ec] hover:text-[#eb6734] dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  routerLink="/account"
+                  role="menuitem"
+                  (click)="profileMenuOpen = false"
+                >
+                  <ng-icon name="lucideUser" class="text-base text-[#78716c] transition group-hover:text-[#eb6734] dark:text-zinc-400 dark:group-hover:text-white" />
+                  <span>Profile &amp; Settings</span>
+                </a>
+                <a
+                  class="group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#1e1b18] no-underline transition hover:bg-[#fdf2ec] hover:text-[#eb6734] dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  routerLink="/favorites"
+                  role="menuitem"
+                  (click)="profileMenuOpen = false"
+                >
+                  <ng-icon name="lucideHeart" class="text-base text-[#78716c] transition group-hover:text-[#eb6734] dark:text-zinc-400 dark:group-hover:text-white" />
+                  <span>Saved Notes</span>
+                </a>
+                <a
+                  class="group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#1e1b18] no-underline transition hover:bg-[#fdf2ec] hover:text-[#eb6734] dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  routerLink="/seller"
+                  role="menuitem"
+                  (click)="profileMenuOpen = false"
+                >
+                  <ng-icon name="lucideLayoutDashboard" class="text-base text-[#78716c] transition group-hover:text-[#eb6734] dark:text-zinc-400 dark:group-hover:text-white" />
+                  <span>Seller Studio</span>
+                </a>
+              </div>
+
+              <hlm-separator class="my-1.5" />
+
+              <button
+                type="button"
+                class="group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                role="menuitem"
+                (click)="onLogout()"
+              >
+                <ng-icon name="lucideLogOut" class="text-base transition group-hover:translate-x-0.5" />
+                <span>Sign out</span>
               </button>
             </div>
-          }
+          </div>
         </div>
       } @else {
         <a hlmBtn variant="ghost" size="sm" class="hidden sm:inline-flex" routerLink="/login">Log in</a>
@@ -193,17 +206,9 @@
         />
       </label>
       <div class="flex flex-col gap-1">
-        @if (examPaperAccess.isUnlocked()) {
-          <button
-            type="button"
-            class="cursor-pointer rounded-lg bg-indigo-50 px-3 py-2 text-left text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/70"
-            (click)="onExamPaperClick()"
-          >
-            Exam Paper
-          </button>
-        }
-        <a class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" routerLink="/notes" (click)="menuOpen = false">Browse all notes</a>
-        <a class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" routerLink="/seller" (click)="menuOpen = false">Seller dashboard</a>
+        <a class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" routerLink="/notes" (click)="menuOpen = false">Browse all materials</a>
+        <a class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" routerLink="/notes" [queryParams]="{ type: 'past_question' }" (click)="menuOpen = false">Past question papers</a>
+        <a class="rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50" routerLink="/seller" (click)="menuOpen = false">Seller Studio</a>
         @if (authService.isAuthenticated()) {
           <a class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800" routerLink="/account" (click)="menuOpen = false">My account</a>
           <button type="button" class="rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50" (click)="onLogout()">Log out</button>
@@ -215,105 +220,3 @@
     </div>
   }
 </header>
-
-@if (examLoginModalOpen()) {
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="exam-login-title"
-  >
-    <div hlmCard class="w-full max-w-md overflow-visible rounded-2xl p-6 shadow-xl">
-      <div class="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h2 id="exam-login-title" class="m-0 text-xl font-bold text-slate-900 dark:text-white">
-            Exam Paper Access
-          </h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Verify your email, username, and date of birth to open Law Past Questions.
-          </p>
-        </div>
-
-        <button
-          hlmBtn
-          variant="ghost"
-          size="icon"
-          type="button"
-          class="h-8 w-8 cursor-pointer rounded-lg"
-          [disabled]="examLoginSubmitting()"
-          (click)="closeExamLoginModal()"
-          aria-label="Close login popup"
-        >
-          ×
-        </button>
-      </div>
-
-      @if (examLoginError(); as error) {
-        <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
-          {{ error }}
-        </div>
-      }
-
-      <form class="flex flex-col gap-4" (submit)="onExamLoginSubmit($event)">
-        <div class="flex flex-col gap-1.5">
-          <label hlmLabel for="exam-login-email">Email</label>
-          <input
-            hlmInput
-            id="exam-login-email"
-            type="email"
-            [value]="examLoginEmail()"
-            (input)="examLoginEmail.set($any($event.target).value)"
-            placeholder="e.g. uttam@gmail.com"
-            required
-          />
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <label hlmLabel for="exam-login-username">Username</label>
-          <input
-            hlmInput
-            id="exam-login-username"
-            type="text"
-            [value]="examLoginUsername()"
-            (input)="examLoginUsername.set($any($event.target).value)"
-            placeholder="e.g. uttam"
-            required
-          />
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <label hlmLabel for="exam-login-dob">Date of Birth (DOB)</label>
-          <app-date-picker
-            inputId="exam-login-dob"
-            [value]="examLoginDob()"
-            (valueChange)="examLoginDob.set($event)"
-            placeholder="YYYY-MM-DD (e.g. 2000-01-15)"
-          />
-        </div>
-
-        <div class="mt-2 flex items-center justify-end gap-2">
-          <button
-            hlmBtn
-            variant="outline"
-            size="default"
-            type="button"
-            class="cursor-pointer rounded-xl"
-            [disabled]="examLoginSubmitting()"
-            (click)="closeExamLoginModal()"
-          >
-            Cancel
-          </button>
-          <button
-            hlmBtn
-            size="default"
-            type="submit"
-            class="cursor-pointer rounded-xl font-semibold"
-            [disabled]="examLoginSubmitting()"
-          >
-            {{ examLoginSubmitting() ? 'Verifying...' : 'Verify & Open' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-}

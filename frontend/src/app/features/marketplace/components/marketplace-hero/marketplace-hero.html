@@ -1,34 +1,89 @@
-<section class="bg-gradient-to-b from-indigo-50/50 via-white to-slate-50 pb-6 pt-10 dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-950 sm:pb-8 sm:pt-12">
-  <div class="mx-auto max-w-3xl px-4 text-center sm:px-6">
-    <h1 class="mb-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-      Smarter study materials. Easier exam prep.
-    </h1>
-    <p class="mx-auto mb-7 max-w-xl text-base text-slate-600 dark:text-slate-300">
-      Find clear study notes, solved past papers, and semester guides shared by students across Nepal.
+<section class="relative -mt-16 overflow-hidden border-b border-[#ede4dc] bg-[#fdf6f0] pb-12 pt-30 dark:border-white/[0.08] dark:bg-[#09090b] sm:pb-16 sm:pt-36">
+  <!-- Animated gradient bubbles (warm terracotta/amber/rose in light, cyan/indigo/rose in dark) -->
+  <div class="pointer-events-none absolute inset-0 overflow-hidden dark:hidden" aria-hidden="true">
+    <div class="animate-bubble-1 absolute -left-8 top-4 h-60 w-60 rounded-full bg-gradient-to-br from-[#eb6734]/45 via-[#fb923c]/30 to-[#f4b844]/15 blur-xl"></div>
+    <div class="animate-bubble-2 absolute left-[38%] -top-10 h-52 w-72 rounded-full bg-gradient-to-r from-[#f4b844]/45 via-[#fb7185]/30 to-[#eb6734]/25 blur-xl"></div>
+    <div class="animate-bubble-3 absolute -right-8 top-12 h-64 w-64 rounded-full bg-gradient-to-bl from-[#fb7185]/40 via-[#eb6734]/30 to-[#f4b844]/20 blur-xl"></div>
+    <div class="animate-bubble-4 absolute -bottom-10 left-[18%] h-48 w-48 rounded-full bg-gradient-to-tr from-[#f4b844]/45 via-[#eb6734]/25 to-transparent blur-xl"></div>
+    <div class="animate-bubble-1 absolute bottom-6 right-[16%] h-36 w-36 rounded-full bg-gradient-to-tl from-[#eb6734]/35 via-[#fb7185]/25 to-transparent blur-lg"></div>
+  </div>
+  <div class="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block" aria-hidden="true">
+    <div class="animate-bubble-1 absolute -left-12 -top-16 h-72 w-72 rounded-full bg-gradient-to-br from-sky-400/30 via-cyan-400/15 to-transparent blur-2xl"></div>
+    <div class="animate-bubble-2 absolute left-[36%] top-2 h-64 w-80 rounded-full bg-gradient-to-r from-indigo-400/20 via-purple-400/20 to-pink-400/20 blur-3xl"></div>
+    <div class="animate-bubble-3 absolute -right-12 top-6 h-80 w-80 rounded-full bg-gradient-to-bl from-rose-400/30 via-fuchsia-400/15 to-transparent blur-2xl"></div>
+    <div class="animate-bubble-4 absolute -bottom-16 left-1/4 h-60 w-60 rounded-full bg-gradient-to-tr from-sky-500/25 via-teal-400/15 to-transparent blur-2xl"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+    <p class="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#78716c] dark:text-zinc-300">
+      Study Notes · Past Papers · Semester Guides
     </p>
 
-    <div class="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 shadow-xs focus-within:border-indigo-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus-within:bg-slate-900" role="search">
-      <svg class="ml-3 h-4 w-4 shrink-0 stroke-slate-400" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="10.8" cy="10.8" r="6.8" />
-        <path d="m16 16 4.5 4.5" />
-      </svg>
-      <input
-        class="w-full border-0 bg-transparent px-2 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-        [value]="searchQuery"
-        (input)="onSearchInput($event)"
-        (keyup.enter)="browse.emit()"
-        placeholder="Search subject, course, or university (e.g. DSA, TU, MBBS)..."
-        aria-label="Search notes"
-      />
+    <h1 class="mb-4 text-4xl font-bold tracking-tight text-[#1e1b18] dark:text-white sm:text-6xl sm:leading-[1.06]">
+      Find
+      <span class="text-[#eb6734]">
+        study materials
+      </span>
+      you can actually trust.
+    </h1>
+
+    <div class="mx-auto mb-5 h-1 w-10 rounded-full bg-[#f4b844]" aria-hidden="true"></div>
+
+    <p class="mx-auto mb-8 max-w-xl text-sm leading-relaxed text-[#57534e] dark:text-zinc-300 sm:text-base">
+      Discover verified study notes, university past question papers, and Loksewa prep resources shared by students across Nepal.
+    </p>
+
+    <div class="mx-auto flex max-w-2xl items-center gap-2" role="search">
+      <label class="flex flex-1 items-center gap-2.5 rounded-xl border border-[#e8dfd6] bg-white px-4 py-3 shadow-xs transition focus-within:border-[#eb6734] dark:border-white/15 dark:bg-[#141418] dark:focus-within:border-white/30">
+        <svg class="h-4 w-4 shrink-0 stroke-[#78716c] dark:stroke-zinc-400" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <input
+          class="w-full border-0 bg-transparent text-sm text-[#1e1b18] outline-none placeholder:text-[#78716c] dark:text-white dark:placeholder:text-zinc-400"
+          [value]="searchQuery"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="browse.emit()"
+          placeholder="Search notes, past papers, or universities..."
+          aria-label="Search study materials"
+        />
+      </label>
       <button
-        hlmBtn
-        size="lg"
         type="button"
-        class="shrink-0 cursor-pointer rounded-xl px-4 font-semibold"
+        class="h-[46px] shrink-0 cursor-pointer rounded-xl bg-[#eb6734] px-6 text-sm font-semibold text-white shadow-xs transition hover:bg-[#d45120] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
         (click)="browse.emit()"
       >
         Search
       </button>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+      <a
+        routerLink="/notes"
+        class="rounded-full border border-[#e8dfd6] bg-white px-3.5 py-1.5 font-medium text-[#57534e] no-underline transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/15 dark:bg-[#141418] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
+      >
+        All Materials
+      </a>
+      <a
+        routerLink="/notes"
+        [queryParams]="{ type: 'study_note' }"
+        class="rounded-full border border-[#e8dfd6] bg-white px-3.5 py-1.5 font-medium text-[#57534e] no-underline transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/15 dark:bg-[#141418] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
+      >
+        Study Notes
+      </a>
+      <a
+        routerLink="/notes"
+        [queryParams]="{ type: 'past_question' }"
+        class="rounded-full border border-[#e8dfd6] bg-white px-3.5 py-1.5 font-medium text-[#57534e] no-underline transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/15 dark:bg-[#141418] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
+      >
+        Past Question Papers
+      </a>
+      <a
+        routerLink="/seller"
+        class="rounded-full border border-[#e8dfd6] bg-white px-3.5 py-1.5 font-medium text-[#57534e] no-underline transition hover:border-[#eb6734]/50 hover:text-[#eb6734] dark:border-white/15 dark:bg-[#141418] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
+      >
+        Share &amp; Sell
+      </a>
     </div>
   </div>
 </section>
