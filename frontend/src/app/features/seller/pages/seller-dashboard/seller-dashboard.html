@@ -4,11 +4,14 @@
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
           <a hlmSidebarMenuButton size="lg" routerLink="/">
-            <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
-              N
+            <div class="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-[#eb6734] text-white" aria-hidden="true">
+              <svg class="h-4 w-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
+                <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10.5h5" />
+              </svg>
             </div>
             <div class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-semibold">NoteAdda</span>
+              <span class="truncate font-bold">Note<span class="text-[#eb6734]">Adda</span></span>
               <span class="truncate text-xs text-muted-foreground">Seller Studio</span>
             </div>
           </a>
@@ -170,13 +173,6 @@
     </header>
 
     <div class="flex flex-1 flex-col gap-6 p-4 sm:p-6">
-      @if (toastMessage) {
-        <div hlmAlert class="flex items-center justify-between gap-4 border-sky-200 bg-sky-50 px-4 py-3 text-slate-900 dark:border-white/15 dark:bg-[#141418] dark:text-zinc-100" role="status">
-          <span hlmAlertDescription class="text-sm font-medium text-inherit">{{ toastMessage }}</span>
-          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="cursor-pointer text-lg leading-none" (click)="toastMessage = ''" aria-label="Dismiss">×</button>
-        </div>
-      }
-
       @if (activeSection === 'overview' || activeSection === 'earnings') {
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Seller performance">
           <article hlmCard class="gap-1 rounded-xl p-5">
@@ -240,7 +236,7 @@
         </section>
       }
 
-      @if (activeSection !== 'earnings') {
+      @if (activeSection !== 'overview' && activeSection !== 'earnings') {
         <app-seller-notes-table
           [notes]="sellerNotes"
           [statusFilter]="statusFilter"
@@ -261,19 +257,19 @@
 
 @if (isFormModalOpen) {
   <div
-    class="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="seller-form-modal-title"
     (click)="closeFormModal()"
   >
     <div
-      class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-border bg-background p-5 shadow-2xl sm:p-6"
+      class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
       (click)="$event.stopPropagation()"
     >
-      <div class="mb-4 flex items-start justify-between gap-3">
+      <div class="flex shrink-0 items-start justify-between gap-4 border-b border-border/80 bg-card/80 px-5 py-4 backdrop-blur-sm sm:px-6">
         <div>
-          <h2 id="seller-form-modal-title" class="m-0 text-lg font-bold text-foreground">
+          <h2 id="seller-form-modal-title" class="m-0 text-lg font-bold tracking-tight text-foreground">
             {{
               editingNote
                 ? editingNote.noteType === 'past_question'
@@ -294,22 +290,26 @@
         </div>
         <button
           type="button"
-          class="cursor-pointer rounded-lg px-2.5 py-1 text-base font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/70 bg-muted/40 text-muted-foreground transition hover:bg-muted hover:text-foreground"
           (click)="closeFormModal()"
           aria-label="Close form modal"
         >
-          ×
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
         </button>
       </div>
 
-      <app-seller-note-form
-        [categories]="categories"
-        [editingNote]="editingNote"
-        (saved)="onNoteSaved($event)"
-        (imagesUpdated)="onNoteImagesUpdated($event)"
-        (cancel)="closeFormModal()"
-        (notify)="showToast($event)"
-      />
+      <div class="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <app-seller-note-form
+          [categories]="categories"
+          [editingNote]="editingNote"
+          (saved)="onNoteSaved($event)"
+          (imagesUpdated)="onNoteImagesUpdated($event)"
+          (cancel)="closeFormModal()"
+          (notify)="showToast($event)"
+        />
+      </div>
     </div>
   </div>
 }
@@ -320,4 +320,29 @@
     (close)="closeAnalytics()"
     (edit)="closeAnalytics(); editNote($event)"
   />
+}
+
+@if (toastMessage) {
+  <div
+    class="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-emerald-500/80 bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-emerald-950/25 dark:border-emerald-400/40 dark:bg-emerald-600 dark:text-white dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-white" aria-hidden="true">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+      </svg>
+    </span>
+    <span class="flex-1">{{ toastMessage }}</span>
+    <button
+      type="button"
+      class="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/80 transition hover:bg-white/15 hover:text-white"
+      (click)="toastMessage = ''"
+      aria-label="Dismiss"
+    >
+      <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+      </svg>
+    </button>
+  </div>
 }

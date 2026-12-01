@@ -6,7 +6,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
-import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { concatMap, forkJoin, from, of, toArray } from 'rxjs';
 import {
@@ -57,7 +56,6 @@ export interface SellerNoteSavedEvent {
     HlmInput,
     HlmTextarea,
     HlmButtonImports,
-    HlmSeparator,
   ],
   templateUrl: './seller-note-form.html',
 })

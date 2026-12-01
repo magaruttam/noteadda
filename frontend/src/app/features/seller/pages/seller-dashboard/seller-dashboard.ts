@@ -11,7 +11,6 @@ import {
   lucidePlus,
   lucideTrendingUp,
 } from '@ng-icons/lucide';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -44,7 +43,6 @@ import { SellerNote, SellerNoteStatus } from '../../models/seller-note.model';
     NoteAnalyticsModalComponent,
     HlmBadge,
     HlmButtonImports,
-    HlmAlertImports,
     HlmCardImports,
     HlmSeparator,
     HlmSidebarImports,
