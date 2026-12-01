@@ -7,7 +7,7 @@
     (browse)="scrollToSection('marketplace')"
   />
 
-  <section class="pb-12 pt-4 sm:pb-14 sm:pt-6" id="marketplace">
+  <section class="relative z-10 pb-12 pt-4 sm:pb-14 sm:pt-6" id="marketplace">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -102,7 +102,7 @@
               type="button"
               role="tab"
               class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition"
-              [class]="activeCategory === category.id ? 'border-[#eb6734] bg-[#eb6734] text-white dark:border-white dark:bg-white dark:text-zinc-950' : 'border-[#ede4dc] bg-white text-[#57534e] hover:border-[#eb6734]/50 hover:text-[#1e1b18] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25'"
+              [class]="activeCategory === category.id ? 'border-[#eb6734] bg-[#eb6734] text-white dark:border-white dark:bg-white dark:text-zinc-950' : 'border-[#ede4dc] bg-white text-[#57534e] hover:border-[#eb6734]/50 hover:text-[#1e1b18] dark:border-white/10 dark:bg-[#121216] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white'"
               [attr.aria-selected]="activeCategory === category.id"
               (click)="onCategorySelect(category.id)"
             >
@@ -134,7 +134,7 @@
         </div>
         <div class="mt-9 text-center">
           <a hlmBtn variant="outline" size="lg" class="h-10 rounded-xl px-5 font-semibold shadow-xs" routerLink="/notes">
-            See all notes &amp; filter by institute
+            See all
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4.5 10h11m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>

@@ -37,22 +37,34 @@
 
   <div class="flex flex-1 flex-col px-1.5 pb-1 pt-3.5">
     <div class="mb-1 flex items-center justify-between gap-2">
-      <div class="truncate text-[11px] font-bold uppercase tracking-wider text-[#eb6734] dark:text-sky-300/90">
+      <div class="truncate text-[11px] font-bold uppercase tracking-wider text-[#eb6734] dark:text-[#fb923c]">
         {{ note.university || note.category }}
       </div>
       <button
         type="button"
-        class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 transition hover:border-rose-300 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-rose-500/60"
-        [class.border-rose-300]="favoritesService.isFavorite(note.id)"
-        [class.bg-rose-50]="favoritesService.isFavorite(note.id)"
-        [class.text-rose-500]="favoritesService.isFavorite(note.id)"
-        [class.dark:bg-rose-950/60]="favoritesService.isFavorite(note.id)"
+        class="group/fav inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#ede4dc] bg-[#fdf6f0]/70 transition-all duration-200 hover:bg-[#fdf6f0] active:scale-90 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
         (click)="onToggleFavorite($event)"
         [attr.aria-label]="favoritesService.isFavorite(note.id) ? 'Remove from favorites' : 'Save to favorites'"
         [attr.aria-pressed]="favoritesService.isFavorite(note.id)"
         [title]="favoritesService.isFavorite(note.id) ? 'Remove from favorites' : 'Save to favorites'"
       >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" [attr.fill]="favoritesService.isFavorite(note.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          class="h-4 w-4 transition-all duration-200"
+          [class.scale-110]="favoritesService.isFavorite(note.id)"
+          [class.text-rose-500]="favoritesService.isFavorite(note.id)"
+          [class.dark:text-rose-400]="favoritesService.isFavorite(note.id)"
+          [class.text-[#78716c]]="!favoritesService.isFavorite(note.id)"
+          [class.group-hover/fav:text-rose-500]="!favoritesService.isFavorite(note.id)"
+          [class.dark:text-zinc-400]="!favoritesService.isFavorite(note.id)"
+          [class.dark:group-hover/fav:text-rose-400]="!favoritesService.isFavorite(note.id)"
+          viewBox="0 0 24 24"
+          [attr.fill]="favoritesService.isFavorite(note.id) ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
         </svg>
       </button>
@@ -60,18 +72,18 @@
 
     <button
       type="button"
-      class="mb-1 cursor-pointer border-0 bg-transparent p-0 text-left text-[15px] font-bold leading-snug text-[#1e1b18] transition hover:text-[#eb6734] dark:text-white dark:hover:text-sky-300"
+      class="mb-1 cursor-pointer border-0 bg-transparent p-0 text-left text-[15px] font-bold leading-snug text-[#1e1b18] dark:text-zinc-50"
       (click)="preview.emit(note)"
     >
       {{ note.title }}
     </button>
 
-    <div class="mb-2.5 text-xs text-slate-500 dark:text-slate-400">By {{ note.seller }}</div>
+    <div class="mb-2.5 text-xs text-[#78716c] dark:text-zinc-400">By {{ note.seller }}</div>
 
-    <div class="mb-3.5 flex items-center gap-3.5 text-xs text-slate-500 dark:text-slate-400">
+    <div class="mb-3.5 flex items-center gap-3.5 text-xs text-[#78716c] dark:text-zinc-400">
       <span class="inline-flex items-center gap-1">
         <span class="text-amber-400" aria-hidden="true">★</span>
-        <strong class="font-semibold text-slate-900 dark:text-slate-200">{{ note.rating }}</strong>
+        <strong class="font-semibold text-[#1e1b18] dark:text-zinc-100">{{ note.rating }}</strong>
         <span>({{ note.reviews }})</span>
       </span>
       <span class="inline-flex items-center gap-1">
@@ -82,21 +94,21 @@
       </span>
     </div>
 
-    <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-      <div class="flex items-baseline gap-2">
+    <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#ede4dc] pt-3 dark:border-white/[0.08]">
+      <div class="flex min-w-0 items-baseline gap-1.5">
         @if (note.price === 0) {
-          <strong class="text-lg font-bold text-[#eb6734] dark:text-sky-400">Free</strong>
+          <strong class="whitespace-nowrap text-base font-bold text-[#eb6734] dark:text-emerald-400">Free</strong>
         } @else {
-          <strong class="text-lg font-bold text-[#1e1b18] dark:text-white">Rs. {{ note.price }}</strong>
+          <strong class="whitespace-nowrap text-base font-bold text-[#1e1b18] dark:text-white">Rs. {{ note.price }}</strong>
         }
         @if (note.originalPrice && note.originalPrice > note.price) {
-          <del class="text-xs text-[#a8a29e]">Rs. {{ note.originalPrice }}</del>
+          <del class="whitespace-nowrap text-xs text-[#a8a29e] dark:text-zinc-500">Rs. {{ note.originalPrice }}</del>
         }
       </div>
       <button
         size="sm"
         type="button"
-        class="h-8 cursor-pointer rounded-xl bg-[#eb6734] px-4 text-xs font-semibold text-white transition hover:bg-[#d45120] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+        class="h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-xl bg-[#eb6734] px-3 text-xs font-semibold text-white transition hover:bg-[#d45120] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
         (click)="preview.emit(note)"
       >
         {{ note.price === 0 ? 'View' : 'Get Resource' }}
