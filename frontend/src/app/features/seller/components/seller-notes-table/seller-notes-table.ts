@@ -18,7 +18,7 @@ export class SellerNotesTableComponent {
   @Input({ required: true }) notes: SellerNote[] = [];
   @Input() statusFilter: 'all' | SellerNoteStatus = 'all';
   @Input() searchQuery = '';
-  typeFilter: 'all' | NoteType = 'all';
+  @Input() typeFilter: 'all' | NoteType = 'all';
 
   @Output() statusFilterChange = new EventEmitter<'all' | SellerNoteStatus>();
   @Output() searchQueryChange = new EventEmitter<string>();

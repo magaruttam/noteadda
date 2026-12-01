@@ -1,18 +1,30 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideBookOpen,
+  lucideClipboardList,
+  lucideExternalLink,
+  lucideFileText,
+  lucideHelpCircle,
+  lucideLayoutDashboard,
+  lucidePlus,
+  lucideTrendingUp,
+} from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import {
   CategoryApiResponse,
   NoteApiResponse,
   NoteImageResponse,
+  NoteType,
 } from '../../../../core/models/note.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotesService } from '../../../../core/services/notes.service';
-import { SiteFooterComponent } from '../../../../shared/components/site-footer/site-footer';
-import { SiteHeaderComponent } from '../../../../shared/components/site-header/site-header';
 import { NoteAnalyticsModalComponent } from '../../components/note-analytics-modal/note-analytics-modal';
 import {
   SellerNoteFormComponent,
@@ -26,8 +38,7 @@ import { SellerNote, SellerNoteStatus } from '../../models/seller-note.model';
   standalone: true,
   imports: [
     RouterLink,
-    SiteHeaderComponent,
-    SiteFooterComponent,
+    NgIcon,
     SellerNotesTableComponent,
     SellerNoteFormComponent,
     NoteAnalyticsModalComponent,
@@ -35,16 +46,33 @@ import { SellerNote, SellerNoteStatus } from '../../models/seller-note.model';
     HlmButtonImports,
     HlmAlertImports,
     HlmCardImports,
+    HlmSeparator,
+    HlmSidebarImports,
+  ],
+  providers: [
+    provideIcons({
+      lucideLayoutDashboard,
+      lucideBookOpen,
+      lucideFileText,
+      lucideClipboardList,
+      lucideTrendingUp,
+      lucideHelpCircle,
+      lucideExternalLink,
+      lucidePlus,
+    }),
   ],
   templateUrl: './seller-dashboard.html',
 })
 export class SellerDashboardComponent implements OnInit {
   private readonly notesService = inject(NotesService);
   private readonly authService = inject(AuthService);
+  private readonly sidebarService = inject(HlmSidebarService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   categories: CategoryApiResponse[] = [];
   sellerNotes: SellerNote[] = [];
+  activeSection: 'overview' | 'listings' | 'study-notes' | 'past-papers' | 'earnings' = 'overview';
+  mobileSidebarOpen = false;
   isFormModalOpen = false;
   statusFilter: 'all' | SellerNoteStatus = 'all';
   searchQuery = '';
@@ -96,6 +124,48 @@ export class SellerDashboardComponent implements OnInit {
     if (!rated.length) return '—';
     const avg = rated.reduce((sum, n) => sum + n.rating, 0) / rated.length;
     return avg.toFixed(1);
+  }
+
+  get studyNotesCount(): number {
+    return this.sellerNotes.filter((n) => (n.noteType ?? 'study_note') === 'study_note').length;
+  }
+
+  get pastPapersCount(): number {
+    return this.sellerNotes.filter((n) => n.noteType === 'past_question').length;
+  }
+
+  get paidListingsCount(): number {
+    return this.sellerNotes.filter((n) => n.price > 0).length;
+  }
+
+  get freeListingsCount(): number {
+    return this.sellerNotes.filter((n) => n.price === 0).length;
+  }
+
+  get activeTableTypeFilter(): 'all' | NoteType {
+    if (this.activeSection === 'study-notes') return 'study_note';
+    if (this.activeSection === 'past-papers') return 'past_question';
+    return 'all';
+  }
+
+  get activeSectionTitle(): string {
+    switch (this.activeSection) {
+      case 'listings':
+        return 'All Listings';
+      case 'study-notes':
+        return 'Study Notes';
+      case 'past-papers':
+        return 'Past Question Papers';
+      case 'earnings':
+        return 'Earnings & Sales';
+      default:
+        return 'Dashboard Overview';
+    }
+  }
+
+  setSection(section: 'overview' | 'listings' | 'study-notes' | 'past-papers' | 'earnings'): void {
+    this.activeSection = section;
+    this.sidebarService.setOpenMobile(false);
   }
 
   openCreateModal(): void {

@@ -156,7 +156,7 @@ export class SellerNoteFormComponent implements OnChanges {
           semester: this.editingNote.semester,
           examYear: this.editingNote.examYear ?? null,
           subjectCode: this.editingNote.subjectCode ?? '',
-          university: this.editingNote.university,
+          university: this.editingNote.university === 'NoteAdda' ? '' : this.editingNote.university,
           pages: this.editingNote.pages,
           price: this.editingNote.price,
           originalPrice: this.editingNote.originalPrice ?? null,

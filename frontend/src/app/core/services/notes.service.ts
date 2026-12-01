@@ -189,7 +189,7 @@ export class NotesService {
       semester: apiNote.semester || 'All Semesters',
       university:
         apiNote.institution_name ||
-        (apiNote.institution_id ? `Institute #${apiNote.institution_id}` : 'NoteAdda'),
+        (apiNote.institution_id ? `Institute #${apiNote.institution_id}` : ''),
       seller:
         apiNote.seller?.username ||
         apiNote.seller?.full_name ||

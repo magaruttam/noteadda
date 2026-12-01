@@ -1,72 +1,263 @@
-<app-site-header [searchQuery]="searchQuery" (searchChange)="searchQuery = $event" />
+<div hlmSidebarWrapper>
+  <hlm-sidebar variant="inset" collapsible="icon">
+    <hlm-sidebar-header>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <a hlmSidebarMenuButton size="lg" routerLink="/">
+            <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
+              N
+            </div>
+            <div class="grid flex-1 text-left text-sm leading-tight">
+              <span class="truncate font-semibold">NoteAdda</span>
+              <span class="truncate text-xs text-muted-foreground">Seller Studio</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </hlm-sidebar-header>
 
-<main class="min-h-[calc(100vh-140px)] bg-slate-50 py-8 pb-16 dark:bg-slate-950">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <!-- Dashboard Header -->
-    <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <span hlmBadge variant="secondary" class="mb-2 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Seller Studio</span>
-        <h1 class="m-0 text-2xl font-bold text-foreground sm:text-3xl">Manage Notes &amp; Past Papers</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Upload study notes or past exam papers, track downloads &amp; sales, and manage your listings.</p>
+    <hlm-sidebar-content>
+      <hlm-sidebar-group>
+        <div hlmSidebarGroupLabel>Workspace</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <button
+                type="button"
+                hlmSidebarMenuButton
+                tooltip="Overview"
+                [isActive]="activeSection === 'overview'"
+                (click)="setSection('overview')"
+              >
+                <ng-icon name="lucideLayoutDashboard" />
+                <span>Overview</span>
+              </button>
+            </li>
+
+            <li hlmSidebarMenuItem>
+              <button
+                type="button"
+                hlmSidebarMenuButton
+                tooltip="All Listings"
+                [isActive]="activeSection === 'listings'"
+                (click)="setSection('listings')"
+              >
+                <ng-icon name="lucideBookOpen" />
+                <span>All Listings</span>
+              </button>
+              <hlm-sidebar-menu-badge>{{ sellerNotes.length }}</hlm-sidebar-menu-badge>
+            </li>
+
+            <li hlmSidebarMenuItem>
+              <button
+                type="button"
+                hlmSidebarMenuButton
+                tooltip="Study Notes"
+                [isActive]="activeSection === 'study-notes'"
+                (click)="setSection('study-notes')"
+              >
+                <ng-icon name="lucideFileText" />
+                <span>Study Notes</span>
+              </button>
+              <hlm-sidebar-menu-badge>{{ studyNotesCount }}</hlm-sidebar-menu-badge>
+            </li>
+
+            <li hlmSidebarMenuItem>
+              <button
+                type="button"
+                hlmSidebarMenuButton
+                tooltip="Past Papers"
+                [isActive]="activeSection === 'past-papers'"
+                (click)="setSection('past-papers')"
+              >
+                <ng-icon name="lucideClipboardList" />
+                <span>Past Papers</span>
+              </button>
+              <hlm-sidebar-menu-badge>{{ pastPapersCount }}</hlm-sidebar-menu-badge>
+            </li>
+
+            <li hlmSidebarMenuItem>
+              <button
+                type="button"
+                hlmSidebarMenuButton
+                tooltip="Earnings & Sales"
+                [isActive]="activeSection === 'earnings'"
+                (click)="setSection('earnings')"
+              >
+                <ng-icon name="lucideTrendingUp" />
+                <span>Earnings &amp; Sales</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </hlm-sidebar-group>
+
+      <hlm-sidebar-separator />
+
+      <hlm-sidebar-group>
+        <div hlmSidebarGroupLabel>Resources</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <a hlmSidebarMenuButton tooltip="Selling Guide" routerLink="/how-to-sell">
+                <ng-icon name="lucideHelpCircle" />
+                <span>Selling Guide</span>
+              </a>
+            </li>
+            <li hlmSidebarMenuItem>
+              <a hlmSidebarMenuButton tooltip="View Public Store" routerLink="/notes">
+                <ng-icon name="lucideExternalLink" />
+                <span>View Public Store</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </hlm-sidebar-group>
+    </hlm-sidebar-content>
+
+    <hlm-sidebar-footer>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <button
+            type="button"
+            hlmSidebarMenuButton
+            variant="outline"
+            tooltip="Upload Note / Paper"
+            (click)="openCreateModal()"
+          >
+            <ng-icon name="lucidePlus" />
+            <span>Upload Note / Paper</span>
+          </button>
+        </li>
+      </ul>
+    </hlm-sidebar-footer>
+
+    <button hlmSidebarRail></button>
+  </hlm-sidebar>
+
+  <main hlmSidebarInset>
+    <header class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sm:px-6">
+      <div class="flex items-center gap-2">
+        <button hlmSidebarTrigger class="-ml-1"></button>
+        <hlm-separator orientation="vertical" class="mr-2 data-[orientation=vertical]:h-4" />
+        <div class="flex items-center gap-1.5 text-sm">
+          <span class="hidden text-muted-foreground sm:inline">Seller Studio</span>
+          <span class="hidden text-muted-foreground sm:inline">/</span>
+          <h1 class="m-0 text-sm font-semibold text-foreground sm:text-base">{{ activeSectionTitle }}</h1>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <a hlmBtn variant="outline" size="lg" class="h-10 rounded-xl px-4 font-semibold" routerLink="/how-to-sell">Selling guide</a>
-        <a hlmBtn variant="outline" size="lg" class="h-10 rounded-xl px-4 font-semibold" routerLink="/notes">View public store</a>
-        <button hlmBtn size="lg" type="button" class="h-10 cursor-pointer rounded-xl px-4 font-semibold" (click)="openCreateModal()">
+      <div class="flex items-center gap-2">
+        <a
+          hlmBtn
+          variant="outline"
+          size="sm"
+          routerLink="/"
+          class="hidden h-8 rounded-lg px-3 text-xs font-semibold sm:inline-flex"
+        >
+          Store Home
+        </a>
+        <button
+          hlmBtn
+          size="sm"
+          type="button"
+          class="h-8 cursor-pointer rounded-lg px-3 text-xs font-semibold"
+          (click)="openCreateModal()"
+        >
           + Upload Note / Paper
         </button>
       </div>
     </header>
 
-    @if (toastMessage) {
-      <div hlmAlert class="mb-5 flex items-center justify-between gap-4 border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200" role="status">
-        <span hlmAlertDescription class="text-sm font-medium text-inherit">{{ toastMessage }}</span>
-        <button hlmBtn variant="ghost" size="icon-xs" type="button" class="cursor-pointer text-lg leading-none" (click)="toastMessage = ''" aria-label="Dismiss">×</button>
-      </div>
-    }
+    <div class="flex flex-1 flex-col gap-6 p-4 sm:p-6">
+      @if (toastMessage) {
+        <div hlmAlert class="flex items-center justify-between gap-4 border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200" role="status">
+          <span hlmAlertDescription class="text-sm font-medium text-inherit">{{ toastMessage }}</span>
+          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="cursor-pointer text-lg leading-none" (click)="toastMessage = ''" aria-label="Dismiss">×</button>
+        </div>
+      }
 
-    <!-- Stats Summary -->
-    <section class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Seller performance">
-      <article hlmCard class="gap-1 rounded-2xl p-5">
-        <span class="block text-xs font-medium text-muted-foreground">Published Listings</span>
-        <strong class="mt-1 block text-2xl font-bold text-foreground">{{ publishedCount }}</strong>
-        <span class="mt-1 block text-xs text-muted-foreground">{{ sellerNotes.length }} total created</span>
-      </article>
-      <article hlmCard class="gap-1 rounded-2xl p-5">
-        <span class="block text-xs font-medium text-muted-foreground">Total Downloads</span>
-        <strong class="mt-1 block text-2xl font-bold text-foreground">{{ totalSales }}</strong>
-        <span class="mt-1 block text-xs text-muted-foreground">Across all listings</span>
-      </article>
-      <article hlmCard class="gap-1 rounded-2xl border-indigo-200 bg-indigo-50/70 p-5 dark:border-indigo-900 dark:bg-indigo-950/40">
-        <span class="block text-xs font-medium text-indigo-700 dark:text-indigo-300">Total Revenue</span>
-        <strong class="mt-1 block text-2xl font-bold text-indigo-950 dark:text-indigo-100">Rs. {{ totalRevenue.toLocaleString() }}</strong>
-        <span class="mt-1 block text-xs text-indigo-600 dark:text-indigo-400">Gross sales revenue</span>
-      </article>
-      <article hlmCard class="gap-1 rounded-2xl p-5">
-        <span class="block text-xs font-medium text-muted-foreground">Avg. Rating</span>
-        <strong class="mt-1 block text-2xl font-bold text-foreground">{{ averageRating }} ★</strong>
-        <span class="mt-1 block text-xs text-muted-foreground">Student feedback</span>
-      </article>
-    </section>
+      @if (activeSection === 'overview' || activeSection === 'earnings') {
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Seller performance">
+          <article hlmCard class="gap-1 rounded-xl p-5">
+            <span class="block text-xs font-medium text-muted-foreground">Published Listings</span>
+            <strong class="mt-1 block text-2xl font-bold text-foreground">{{ publishedCount }}</strong>
+            <span class="mt-1 block text-xs text-muted-foreground">{{ studyNotesCount }} notes · {{ pastPapersCount }} past papers</span>
+          </article>
+          <article hlmCard class="gap-1 rounded-xl p-5">
+            <span class="block text-xs font-medium text-muted-foreground">Total Downloads</span>
+            <strong class="mt-1 block text-2xl font-bold text-foreground">{{ totalSales }}</strong>
+            <span class="mt-1 block text-xs text-muted-foreground">Across all listings</span>
+          </article>
+          <article hlmCard class="gap-1 rounded-xl border-indigo-200 bg-indigo-50/70 p-5 dark:border-indigo-900 dark:bg-indigo-950/40">
+            <span class="block text-xs font-medium text-indigo-700 dark:text-indigo-300">Total Revenue</span>
+            <strong class="mt-1 block text-2xl font-bold text-indigo-950 dark:text-indigo-100">Rs. {{ totalRevenue.toLocaleString() }}</strong>
+            <span class="mt-1 block text-xs text-indigo-600 dark:text-indigo-400">{{ paidListingsCount }} paid · {{ freeListingsCount }} free</span>
+          </article>
+          <article hlmCard class="gap-1 rounded-xl p-5">
+            <span class="block text-xs font-medium text-muted-foreground">Avg. Rating</span>
+            <strong class="mt-1 block text-2xl font-bold text-foreground">{{ averageRating }} ★</strong>
+            <span class="mt-1 block text-xs text-muted-foreground">Student feedback</span>
+          </article>
+        </section>
+      }
 
-    <!-- Notes List -->
-    <app-seller-notes-table
-      [notes]="sellerNotes"
-      [statusFilter]="statusFilter"
-      [searchQuery]="searchQuery"
-      (statusFilterChange)="statusFilter = $event"
-      (searchQueryChange)="searchQuery = $event"
-      (analytics)="openAnalytics($event)"
-      (edit)="editNote($event)"
-      (toggleStatus)="toggleStatus($event)"
-      (delete)="deleteNote($event)"
-      (createNew)="openCreateModal()"
-    />
-  </div>
-</main>
+      @if (activeSection === 'earnings') {
+        <section hlmCard class="rounded-xl p-5">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="m-0 text-base font-bold text-foreground">Revenue by Listing</h2>
+              <p class="m-0 mt-0.5 text-xs text-muted-foreground">Click any item to view detailed analytics.</p>
+            </div>
+            <span hlmBadge variant="secondary" class="text-xs font-semibold">
+              Gross: Rs. {{ totalRevenue.toLocaleString() }}
+            </span>
+          </div>
 
-<app-site-footer />
+          @if (sellerNotes.length) {
+            <div class="flex flex-col divide-y divide-border">
+              @for (note of sellerNotes; track note.id) {
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left transition hover:bg-muted/30"
+                  (click)="openAnalytics(note)"
+                >
+                  <div class="min-w-0">
+                    <strong class="block truncate text-sm font-semibold text-foreground">{{ note.title }}</strong>
+                    <span class="text-xs text-muted-foreground">
+                      {{ note.downloads }} downloads · {{ note.price === 0 ? 'Free' : 'Rs. ' + note.price }}
+                    </span>
+                  </div>
+                  <strong class="shrink-0 text-sm font-bold text-foreground">
+                    Rs. {{ (note.price * note.downloads).toLocaleString() }}
+                  </strong>
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="m-0 text-sm text-muted-foreground">No listings yet.</p>
+          }
+        </section>
+      }
+
+      @if (activeSection !== 'earnings') {
+        <app-seller-notes-table
+          [notes]="sellerNotes"
+          [statusFilter]="statusFilter"
+          [typeFilter]="activeTableTypeFilter"
+          [searchQuery]="searchQuery"
+          (statusFilterChange)="statusFilter = $event"
+          (searchQueryChange)="searchQuery = $event"
+          (analytics)="openAnalytics($event)"
+          (edit)="editNote($event)"
+          (toggleStatus)="toggleStatus($event)"
+          (delete)="deleteNote($event)"
+          (createNew)="openCreateModal()"
+        />
+      }
+    </div>
+  </main>
+</div>
 
 @if (isFormModalOpen) {
   <div
